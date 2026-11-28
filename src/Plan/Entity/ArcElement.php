@@ -58,4 +58,12 @@ class ArcElement extends Element
     {
         return $this->clockwise;
     }
+
+    public function reshape(Vertex $centerVertex, Vertex $startVertex, Vertex $endVertex, bool $clockwise): void
+    {
+        $this->centerVertex = $centerVertex;
+        $this->startVertex = $startVertex;
+        $this->endVertex = $endVertex;
+        $this->clockwise = $clockwise;
+    }
 }

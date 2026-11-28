@@ -60,6 +60,5 @@ Die Layer sind umgesetzt (siehe `docs/bedienung.md`, „Layer“, und
 
 ## Speichern
 
-- Layer-Änderungen werden wie alle Änderungen noch nicht gespeichert (kein Schreib-Endpunkt).
-- Das Backend prüft nur die Verweise (`PlanFactory`); dass jedes Stockwerk einen Layer `0` hat
+- Das Backend prüft nur die Verweise (`PlanFactory`, beim Speichern `PlanDocumentPatcher`); dass jedes Stockwerk einen Layer `0` hat
   und die Namen eindeutig sind, prüft bisher nur der Editor (`CadSerializer`).

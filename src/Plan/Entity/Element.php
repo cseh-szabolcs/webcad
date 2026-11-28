@@ -137,4 +137,23 @@ abstract class Element
 
         return $this;
     }
+
+    /**
+     * Puts the element on a layer, into a group and gives it a style and a name (null for none).
+     */
+    public function place(Layer $layer, ?Group $group, ?ElementStyle $style, ?string $name): static
+    {
+        $this->layer = $layer;
+        $this->group = $group;
+        $this->style = $style;
+        $this->name = $name;
+
+        return $this;
+    }
+
+    /** Only for whoever keeps the order of all elements of the version. */
+    public function reorder(int $position): void
+    {
+        $this->position = $position;
+    }
 }

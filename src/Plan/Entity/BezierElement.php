@@ -56,4 +56,12 @@ class BezierElement extends Element
     {
         return $this->endControl;
     }
+
+    public function reshape(Vertex $startVertex, Vertex $endVertex, Vector2 $startControl, Vector2 $endControl): void
+    {
+        $this->startVertex = $startVertex;
+        $this->endVertex = $endVertex;
+        $this->startControl = $startControl;
+        $this->endControl = $endControl;
+    }
 }

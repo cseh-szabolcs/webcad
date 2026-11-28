@@ -14,7 +14,7 @@ PLINIE (straight segments only), KREIS, BOGEN (three points; around a centre giv
 coordinates and undo/redo, LÖSCHEN, DIFFERENZ and VEREINIG (AutoCAD SUBTRACT and UNION on closed polylines and circles), and grips that edit the selection (the grip modes STRETCH, MOVE,
 ROTATE, SCALE, MIRROR with their options Base point, Copy, Undo, Reference, eXit; several hot
 grips; a menu of further actions per grip), and layers with a panel on the right (see "Layers").
-Changes are not saved to the backend yet. Once the plan is shown, the editor logs in to the
+Every change made here is saved to the plan's draft by itself (see "Saving"). Once the plan is shown, the editor logs in to the
 collaboration server, which passes pointers, selections and document changes between the editors (see "Collaboration").
 
 **How it behaves for the user is in `docs/bedienung.md`** (German, every mouse and keyboard
@@ -426,6 +426,22 @@ for what was done here), which is how a history listener tells the two apart. **
 nothing for this** as long as it changes only vertices, elements, groups, layers and styles; one that
 changes floors needs them in the patch. A patch that does not fit (another plan, an element left without a
 vertex) is left out with a console warning; what can still drift apart is in `docs/architecture/collaboration.md`.
+
+## Saving
+
+`cad/persistence/PlanSaver.ts` (`createPlanSaver`, pure, a store like `createCollaboration` with
+injectable timers; `ui/usePlanSaver.ts` makes one per loaded plan, none for a `?stress=` plan) subscribes
+to the `DocumentHistory` and queues the `diffDocuments` patch of every change made here (`origin`
+null: commands, undo, redo, `revertLast`); received changes are their author's to save. After
+`SAVE_DELAY_MS` it sends everything queued as one `CadApiClient.savePlanChanges` (`PATCH
+/api/plans/{id}/document`, `toSavedPatch`), one request at a time, the order kept. A failed connection
+or a 5xx is tried again after `SAVE_RETRY_MIN_MS`, doubling up to `SAVE_RETRY_MAX_MS`; a 4xx (409: the
+patch does not fit the stored plan) is a `conflict`, after which nothing is sent until the page is
+reloaded. `ui/SaveStatus.tsx` shows the `SaveState` in the toolbar (tokens `--save-*` in
+`index.css`), with a reload button at a conflict; `usePlanSaver` holds up leaving the page while
+something is open (not at a conflict). **A new command needs nothing for this**, like for the
+collaboration: what is in a `DocumentPatch` is saved. The backend side is in
+`docs/architecture/plan-persistence.md`, "Saving".
 
 ## Settings
 

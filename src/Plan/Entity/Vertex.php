@@ -47,4 +47,10 @@ class Vertex
     {
         return $this->y;
     }
+
+    public function moveTo(float $x, float $y): void
+    {
+        $this->x = $x;
+        $this->y = $y;
+    }
 }

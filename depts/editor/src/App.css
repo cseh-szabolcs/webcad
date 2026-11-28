@@ -54,6 +54,31 @@
     background: var(--collab-full, #d98a1a);
 }
 
+/* Whether the changes are saved (SaveStatus); the button only at a conflict */
+.save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.save-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--save-saved);
+}
+
+.save-status-pending .save-dot,
+.save-status-saving .save-dot {
+    background: var(--save-pending);
+}
+
+.save-status-retrying .save-dot,
+.save-status-conflict .save-dot {
+    background: var(--error);
+}
+
 .toolbar-scale {
     margin-left: auto;
     font-variant-numeric: tabular-nums;

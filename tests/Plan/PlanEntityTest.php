@@ -193,6 +193,86 @@ final class PlanEntityTest extends KernelTestCase
     }
 
     /**
+     * The rows of the positions that stay are changed in place, so growing and shrinking survive a flush.
+     */
+    public function testReshapedPolylineIsStored(): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $plan = $this->newPlan();
+        $draft = $plan->getDraft();
+        $layer = $this->newLayer($draft);
+        [$a, $b, $c, $d] = array_map(static fn (float $x): Vertex => new Vertex(Uuid::v7(), $draft, $x, 0.0), [0.0, 1.0, 2.0, 3.0]);
+        $polyline = new PolylineElement(Uuid::v7(), $draft, 0, [$a, $b], false, $layer);
+        foreach ([$plan->getProject(), $plan, $layer->getFloor(), $layer, $a, $b, $c, $d, $polyline] as $entity) {
+            $em->persist($entity);
+        }
+        $em->flush();
+
+        $polyline->reshape([$b, $c, $d, $a], true, [0.0, 0.5, 0.0, 0.0]);
+        $em->flush();
+        $em->clear();
+        $loaded = $em->find(PolylineElement::class, $polyline->getId());
+        self::assertEquals([$b->getId(), $c->getId(), $d->getId(), $a->getId()], array_map(static fn (Vertex $v): Uuid => $v->getId(), $loaded->getVertices()));
+        self::assertSame([0.0, 0.5, 0.0, 0.0], $loaded->getBulges());
+        self::assertTrue($loaded->isClosed());
+
+        $loaded->reshape([$em->find(Vertex::class, $d->getId()), $em->find(Vertex::class, $a->getId())], false);
+        $em->flush();
+        $em->clear();
+        $loaded = $em->find(PolylineElement::class, $polyline->getId());
+        self::assertEquals([$d->getId(), $a->getId()], array_map(static fn (Vertex $v): Uuid => $v->getId(), $loaded->getVertices()));
+        self::assertSame([0.0, 0.0], $loaded->getBulges());
+        self::assertFalse($loaded->isClosed());
+    }
+
+    public function testChangedContentsAreStored(): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $plan = $this->newPlan();
+        $draft = $plan->getDraft();
+        $layer = $this->newLayer($draft);
+        $other = new Layer(Uuid::v7(), $draft, $layer->getFloor(), 1, 'Walls');
+        $group = new Group(Uuid::v7(), $draft, 'G');
+        $style = new ElementStyle(Uuid::v7(), $draft, 'S');
+        $a = new Vertex(Uuid::v7(), $draft, 0.0, 0.0);
+        $b = new Vertex(Uuid::v7(), $draft, 1.0, 1.0);
+        $line = new LineElement(Uuid::v7(), $draft, 0, $a, $b, $layer);
+        $circle = new CircleElement(Uuid::v7(), $draft, 1, $a, 5.0, $layer);
+        foreach ([$plan->getProject(), $plan, $layer->getFloor(), $layer, $other, $group, $style, $a, $b, $line, $circle] as $entity) {
+            $em->persist($entity);
+        }
+        $em->flush();
+
+        $a->moveTo(10.0, -20.0);
+        $group->rename('Door');
+        $style->change('Hatch', '#111111', Linetype::Dashed, 50, 30, '#eeeeee');
+        $other->change('Doors', false, true, '#dc2626', Linetype::Hidden, 20, 35, 'Türen');
+        $other->reorder(0);
+        $layer->reorder(1);
+        $line->place($other, $group, $style, 'Edge')->setAppearance('#00ff00', null, 18, null);
+        $line->reshape($b, $a);
+        $line->reorder(1);
+        $circle->reshape($b, 7.5);
+        $circle->reorder(0);
+        $draft->bumpRevision();
+        $em->flush();
+        $em->clear();
+
+        self::assertSame([10.0, -20.0], [$em->find(Vertex::class, $a->getId())->getX(), $em->find(Vertex::class, $a->getId())->getY()]);
+        self::assertSame('Door', $em->find(Group::class, $group->getId())->getName());
+        $s = $em->find(ElementStyle::class, $style->getId());
+        self::assertSame(['Hatch', '#111111', Linetype::Dashed, 50, 30, '#eeeeee'], [$s->getName(), $s->getColor(), $s->getLinetype(), $s->getLineweight(), $s->getTransparency(), $s->getFillColor()]);
+        $l = $em->find(Layer::class, $other->getId());
+        self::assertSame(['Doors', false, true, '#dc2626', Linetype::Hidden, 20, 35, 'Türen', 0], [$l->getName(), $l->isVisible(), $l->isLocked(), $l->getColor(), $l->getLinetype(), $l->getTransparency(), $l->getLineweight(), $l->getDescription(), $l->getPosition()]);
+        $storedLine = $em->find(LineElement::class, $line->getId());
+        self::assertEquals([$other->getId(), $group->getId(), $style->getId(), 'Edge', '#00ff00', 18, 1], [$storedLine->getLayer()->getId(), $storedLine->getGroup()->getId(), $storedLine->getStyle()->getId(), $storedLine->getName(), $storedLine->getColor(), $storedLine->getLineweight(), $storedLine->getPosition()]);
+        self::assertEquals([$b->getId(), $a->getId()], [$storedLine->getStartVertex()->getId(), $storedLine->getEndVertex()->getId()]);
+        $storedCircle = $em->find(CircleElement::class, $circle->getId());
+        self::assertEquals([$b->getId(), 7.5, 0], [$storedCircle->getCenterVertex()->getId(), $storedCircle->getRadius(), $storedCircle->getPosition()]);
+        self::assertSame(2, $em->find(PlanVersion::class, $draft->getId())->getRevision());
+    }
+
+    /**
      * Plan and version refer to each other; deleting the project must still remove everything.
      */
     public function testDeletingTheProjectRemovesPlanVersionsAndContents(): void

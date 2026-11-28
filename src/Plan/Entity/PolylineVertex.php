@@ -51,4 +51,11 @@ class PolylineVertex
     {
         return $this->bulge;
     }
+
+    /** Only for PolylineElement::reshape(), which keeps the rows of the positions that stay. */
+    public function change(Vertex $vertex, float $bulge): void
+    {
+        $this->vertex = $vertex;
+        $this->bulge = $bulge;
+    }
 }

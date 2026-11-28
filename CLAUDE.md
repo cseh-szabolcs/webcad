@@ -28,7 +28,8 @@ apps in one repo:
 - **CAD editor frontend** in `depts/editor/`: Vite + React 19 + TypeScript + Paper.js,
   **being rebuilt from scratch, closer to AutoCAD behaviour**, in small steps. It loads a plan
   through the API and draws and edits it (selection, snapping, tracking, drawing commands,
-  MOVE, MIRROR, ERASE, SUBTRACT, UNION, grip editing, layers, undo/redo); changes are not saved to the backend yet. **Everything about the editor
+  MOVE, MIRROR, ERASE, SUBTRACT, UNION, grip editing, layers, undo/redo) and saves every change to the
+  plan's draft by itself (`PATCH /api/plans/{id}/document`). **Everything about the editor
   (state, structure, rules) is in `depts/editor/CLAUDE.md`**, its user
   guide in `depts/editor/docs/bedienung.md`.
 
@@ -144,7 +145,7 @@ Rules that apply everywhere:
     case-insensitive), holding only DTOs and scalar values, never entities.
   - `Controller/Api/`: one controller per `/api` endpoint, flat, with an `__invoke` action that
     carries its route and OpenAPI attributes, named after the message it sends
-    (`GetPlanDocumentQuery` → `GetPlanDocumentController`, a later PATCH e.g.
+    (`GetPlanDocumentQuery` → `GetPlanDocumentController`, the PATCH
     `UpdatePlanDocumentCommand` → `UpdatePlanDocumentController`); subfolders per resource only
     once an area has many endpoints, page controllers beside it in `Controller/`. It returns an
     `ApiResponse` (`src/Core/Http/`: data, ETag, serializer context, status), which
@@ -166,8 +167,9 @@ Rules that apply everywhere:
   tenant is selected; a `KernelTestCase` selects it with `TenantSwitcher` itself.
 - **Plans** are stored relationally and versioned (`Plan` → draft/head `PlanVersion` → content
   entities: floor → layer → element, every element on a layer, every layer on a floor); display values are columns of the element subclasses. A new display value is a
-  field and a DTO field (then rebuild the schema). The *plan document* (the drawing of one version) exists
-  only as `PlanDocumentDto` (`PlanDocumentReader` ↔ `PlanFactory`).
+  field, a DTO field and an argument of the element's `reshape()` (which saving uses; then rebuild the schema). The *plan document* (the drawing of one version) exists
+  only as `PlanDocumentDto` (`PlanDocumentReader` ↔ `PlanFactory`); the editor's changes are saved
+  as patches (`PlanDocumentPatchDto`, applied by `PlanDocumentPatcher`).
 - **API**: the DTOs and controller attributes are the only source of the OpenAPI document; a DTO
   change is done only once `npm run generate:api` ran and the diff of
   `depts/editor/src/api/schema.d.ts` is committed with it. The OpenAPI schema names drop the

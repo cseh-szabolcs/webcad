@@ -12,7 +12,8 @@ Decisions
   ids, and allows saving only what changed later. Display values (radius, `closed`, control
   vectors) are columns of the element subclass too (single table inheritance, so nullable in the
   database, never in PHP). A new display value is a field (schema rebuilt, see `tenancy.md`; a
-  migration once they are back) and a field of its `…ElementDto`.
+  migration once they are back), a field of its `…ElementDto` and an argument of the element's
+  `reshape()`, through which saving changes it (see "Saving").
 - **Floor → layer → element:** a `Floor` (storey) is the top of the contents, a `Layer` belongs
   to a floor and every `Element` to a layer (both not null). Every floor has a layer `0`, and layer
   names are unique within a floor whatever the case; the editor's `CadSerializer` checks that,
@@ -60,6 +61,13 @@ Pitfalls
   the sample plan under `DEV_PLAN_ID`, the id the editor loads in dev.
 - `PlanVersionCopier` is used by no service before the publish action exists, so the container
   drops it; tests build it by hand.
+- `PolylineElement::reshape` changes the `plan_polyline_vertex` rows of the positions that stay
+  instead of replacing them: their key is (polyline, position), and Doctrine inserts before it
+  deletes, so a new row at a position still taken would collide.
+- `ElementRepository::shiftPositions` is a DQL `UPDATE`: entities already loaded keep their old
+  `position` in memory. Harmless as long as nothing sets the position of a loaded element itself
+  (the patcher only sets that of the ones it adds); and a UUID list is bound as
+  `ArrayParameterType::BINARY` of `toBinary()` values, as `UuidType::NAME` does not apply to arrays.
 
 The `json_document` type
 ------------------------
@@ -71,11 +79,43 @@ data migration of `"#type"`.** It needs the app's serializer, so `JsonDocumentTy
 registers an instance from `Kernel::boot()`. Element display values were stored this way until
 `migrations/Tenant/Version20261029231058.php` moved them to columns.
 
+Saving
+------
+
+The editor saves its own changes to the **draft** (`docs/architecture/collaboration.md`, "Saving",
+says why only its own): `PATCH /api/plans/{id}/document` with a list of `PlanDocumentPatchDto`, the
+editor's `DocumentPatch` without `planId` and `changedElementIds` (`toSavedPatch` in
+`CadApiClient`). `UpdatePlanDocumentController` → `UpdatePlanDocumentCommand` →
+`UpdatePlanDocumentHandler`, which locks the draft's row (`PESSIMISTIC_WRITE`, so two saves of one
+plan wait for each other) and hands each patch to `PlanDocumentPatcher`. All of a request are saved
+or none (the `doctrine_transaction` middleware); the answer is `204`.
+
+- **Ids come from the editor:** what a patch adds is stored under the id the editor made
+  (`crypto.randomUUID()`), so editor, collaborators and database name the same thing. Unlike
+  `PlanFactory`, which gives every entity a fresh id.
+- **Upserts:** a vertex, group, style, layer or element the version has is changed through its
+  entity's methods (`moveTo`, `rename`, `change`, `place`, `setAppearance`, `reshape`), anything else is
+  created. An element keeps its type: the editor gives a replacement a new id.
+- **Order:** a new layer or element goes behind the one its `after` names (null: first; unknown:
+  last); a changed one stays where it is. Layers are few and renumbered in PHP. Elements take
+  `position + 1` of the one they follow, and only if that is taken do the ones behind move
+  (`ElementRepository::shiftPositions`), so appending, the usual case, writes no other row.
+  Positions may have gaps and go below 0; only their order counts.
+- **Checks (409):** like the editor's `applyDocumentPatch`, a patch after which an element would
+  use a vertex, layer, group or style that is not there, or a layer a floor that is not there, is
+  refused as a whole (`PlanPatchConflictException`). Removing something an element outside the patch
+  still uses is refused too, instead of letting the foreign keys delete the element (`CASCADE`) or
+  unlink it (`SET NULL`). Unknown ids to remove are ignored, as in the editor.
+- **Revision:** every patch bumps `PlanVersion::$revision` (the ETag of the `GET`). Nothing compares
+  it yet (no `If-Match`): with several editors saving their own changes, each save would conflict.
+- The patcher flushes after each patch, so the next one of a request finds the entities and
+  positions of the one before in the database (its queries do not see unflushed changes).
+
 Planned and open
 ----------------
 
 Planned: `User`, `ProjectMember`, REST API under `/api/projects` and
-`/api/plans/{id}/document|versions` with revision/ETag-based conflict detection. Real-time
+`/api/plans/{id}/versions`; using the revision to repair drift between editors. Real-time
 collaboration is out of scope for V1. To be decided before complex editing tools: coordinate
 units and precision, when a snap becomes a real shared-vertex connection, how transforms and
 groups are stored, and document schema versioning/migrations.

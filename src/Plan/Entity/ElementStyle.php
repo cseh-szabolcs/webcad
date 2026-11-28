@@ -82,4 +82,14 @@ class ElementStyle
     {
         return $this->fillColor;
     }
+
+    public function change(string $name, ?string $color, ?Linetype $linetype, ?int $lineweight, ?int $transparency, ?string $fillColor): void
+    {
+        $this->name = $name;
+        $this->color = $color;
+        $this->linetype = $linetype;
+        $this->lineweight = $lineweight;
+        $this->transparency = $transparency;
+        $this->fillColor = $fillColor;
+    }
 }

@@ -28,6 +28,8 @@ import { loadSwitches, saveSwitches } from 'app/settings/storedSwitches';
 import type { Viewport } from 'app/cad/renderer/Viewport';
 import { CadCanvas, type CadCanvasHandle } from 'app/ui/CadCanvas';
 import { CollaborationStatus } from 'app/ui/CollaborationStatus';
+import { SaveStatus } from 'app/ui/SaveStatus';
+import { usePlanSaver } from 'app/ui/usePlanSaver';
 import { CommandLine } from 'app/ui/CommandLine';
 import { FullscreenIcon } from 'app/ui/FullscreenIcon';
 import { useFullscreen } from 'app/ui/fullscreen';
@@ -79,6 +81,8 @@ function App() {
     const history = useMemo(() => (state.status === 'loaded' ? new DocumentHistory(state.document) : null), [state]);
     // Joined once the plan is shown; a generated stress plan belongs to no project
     const { state: collaboration, presence } = useCollaboration(api, state.status === 'loaded' && stressCount === 0 ? planId : null);
+    // What is done here goes to the backend; a generated stress plan is not stored there
+    const saving = usePlanSaver(api, stressCount === 0 ? planId : null, history);
     // The switches of the status bar start as they were left in this browser
     const [stored] = useState(loadSwitches);
     const [snapSettings, setSnapSettings] = useState<SnapSettings>(stored.snap);
@@ -248,6 +252,7 @@ function App() {
                     </button>
                 </div>
                 <span className="toolbar-title">{state.document.name}</span>
+                <SaveStatus state={saving} />
                 <CollaborationStatus state={collaboration} />
                 <button type="button" onClick={() => canvasRef.current?.fit()} title={t('toolbar.zoomExtentsTitle')}>
                     {t('toolbar.zoomExtents')}

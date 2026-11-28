@@ -5,6 +5,9 @@
     --border: #d1d5db;
     --muted: #6b7280;
     --error: #b91c1c;
+    /* The dot of SaveStatus: saved, and changes not saved yet */
+    --save-saved: #2e9d4f;
+    --save-pending: #d98a1a;
     --canvas-bg: #ffffff;
     --crosshair: #111827;
     --cursor-blocked: #dc2626;
@@ -51,6 +54,8 @@
     --border: #3a4150;
     --muted: #9ca3af;
     --error: #f87171;
+    --save-saved: #4ade80;
+    --save-pending: #fbbf24;
     --canvas-bg: #212830;
     --crosshair: #f3f4f6;
     --cursor-blocked: #f87171;

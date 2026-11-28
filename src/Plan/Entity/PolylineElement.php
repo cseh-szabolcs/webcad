@@ -42,6 +42,19 @@ class PolylineElement extends Element
     ) {
         parent::__construct($id, $planVersion, $position, $layer, $group, $style, $name);
 
+        $this->vertices = new ArrayCollection();
+        $this->reshape($vertices, $closed, $bulges);
+    }
+
+    /**
+     * New vertices, bulges and closed flag. The rows of the positions that stay are changed in
+     * place: their key is (polyline, position), and Doctrine inserts before it deletes.
+     *
+     * @param list<Vertex> $vertices
+     * @param list<float>  $bulges   one per vertex; none for all straight
+     */
+    public function reshape(array $vertices, bool $closed, array $bulges = []): void
+    {
         if (\count($vertices) < 2) {
             throw new \InvalidArgumentException('A polyline needs at least 2 vertices.');
         }
@@ -49,10 +62,18 @@ class PolylineElement extends Element
             throw new \InvalidArgumentException('A polyline needs a bulge per vertex, or none.');
         }
 
+        $this->closed = $closed;
         $bulges = array_values($bulges);
-        $this->vertices = new ArrayCollection();
+        $rows = array_values($this->vertices->toArray());
         foreach (array_values($vertices) as $i => $vertex) {
-            $this->vertices->add(new PolylineVertex($this, $i, $vertex, $bulges[$i] ?? 0.0));
+            if (isset($rows[$i])) {
+                $rows[$i]->change($vertex, $bulges[$i] ?? 0.0);
+            } else {
+                $this->vertices->add(new PolylineVertex($this, $i, $vertex, $bulges[$i] ?? 0.0));
+            }
+        }
+        foreach (\array_slice($rows, \count($vertices)) as $row) {
+            $this->vertices->removeElement($row);
         }
     }
 

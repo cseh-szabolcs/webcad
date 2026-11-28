@@ -37,4 +37,10 @@ class CircleElement extends Element
     {
         return $this->radius;
     }
+
+    public function reshape(Vertex $centerVertex, float $radius): void
+    {
+        $this->centerVertex = $centerVertex;
+        $this->radius = $radius;
+    }
 }

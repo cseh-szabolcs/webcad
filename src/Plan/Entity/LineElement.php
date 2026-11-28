@@ -38,4 +38,10 @@ class LineElement extends Element
     {
         return $this->endVertex;
     }
+
+    public function reshape(Vertex $startVertex, Vertex $endVertex): void
+    {
+        $this->startVertex = $startVertex;
+        $this->endVertex = $endVertex;
+    }
 }

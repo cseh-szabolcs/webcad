@@ -169,19 +169,31 @@ The rules this follows:
 
 **What this does not solve yet** (the editors can drift apart, and nothing repairs it):
 
-- *Joining late or reconnecting.* Changes are not saved to the backend and the server keeps none, so
-  somebody who opens the plan later, or was offline for a moment, loads the stored plan without what
-  the others did meanwhile. Later patches that build on that are left out there (see above). This
-  ends with saving: a joiner then loads the current draft, and a revision number per plan lets a
-  client see that it missed something and load anew.
+- *Reconnecting.* Each editor saves its own changes (see "Saving" below), so somebody who opens the
+  plan later loads the current draft. But an editor that was offline for a moment misses what the
+  others sent meanwhile (the server keeps nothing), and later patches that build on that are left out
+  there (see above), until it loads anew. The draft's revision (`PlanVersion::$revision`, the ETag)
+  is bumped by every saved patch; passing it along with the changes would let a client see that it
+  missed something and load anew.
 - *Undo across people.* A local undo restores what the command remembered; if somebody else changed
   the same things since, their change is lost on both sides (`SubtractCommand` puts whole lists back).
   The selection lock keeps this rare while both are there, but an undo reaches back further.
 - *A command in progress.* A tool keeps the document it started with for what it has selected; the
   lock keeps the others off those elements, but a neighbour that shared a vertex may have left it.
 
+Saving
+------
+
+The patch that goes to the room is also what is saved (`docs/architecture/plan-persistence.md`,
+"Saving"), but on its own path: `createPlanSaver` (`depts/editor/src/cad/persistence/PlanSaver.ts`)
+subscribes to the history itself and sends `PATCH /api/plans/{id}/document`, whether the collaboration
+server is reachable or not. **Each editor saves only its own changes** (`origin` null), never what it
+received: that is the author's to save. So nobody writes an old copy of somebody else's object over a
+newer one, and a change is saved once, not once per person in the room. Two editors saving at once
+wait for each other (the draft's row is locked), their patches apply in the order they arrive.
+
 Still to come
 -------------
 
-Saving and with it the repair of drift (revision per plan, loading anew); undo across people;
-announcing a publish or discard; a push from the backend.
+The repair of drift (the revision with each change, loading anew); undo across people; announcing a
+publish or discard; a push from the backend.

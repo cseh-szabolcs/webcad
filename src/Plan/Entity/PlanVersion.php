@@ -96,4 +96,10 @@ class PlanVersion
         $this->number = $number;
         $this->name = $name;
     }
+
+    /** After every change of the contents, so a client can tell its copy is old. */
+    public function bumpRevision(): void
+    {
+        ++$this->revision;
+    }
 }

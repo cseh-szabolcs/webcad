@@ -111,4 +111,22 @@ class Layer
     {
         return $this->description;
     }
+
+    public function change(string $name, bool $visible, bool $locked, string $color, Linetype $linetype, int $transparency, int $lineweight, string $description): void
+    {
+        $this->name = $name;
+        $this->visible = $visible;
+        $this->locked = $locked;
+        $this->color = $color;
+        $this->linetype = $linetype;
+        $this->transparency = $transparency;
+        $this->lineweight = $lineweight;
+        $this->description = $description;
+    }
+
+    /** Only for whoever keeps the order of all layers of the version. */
+    public function reorder(int $position): void
+    {
+        $this->position = $position;
+    }
 }

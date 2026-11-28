@@ -32,35 +32,14 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Saves changes to the drawing of a plan. */
+        patch: operations["patch_api_plan_document_update"];
         trace?: never;
     };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description What the editor needs to join the collaboration room of a plan's project: it connects to the namespace and shows the token in the handshake. */
-        CollaborationAccess: {
-            /**
-             * Format: uuid
-             * @description The socket namespace: the uuid of the tenant.
-             */
-            namespace: string;
-            /**
-             * Format: uuid
-             * @description The room: the id of the plan's project.
-             */
-            room: string;
-            /**
-             * @description How the user is shown to the others.
-             * @example Erika Muster
-             */
-            userName: string;
-            /** @description Signed and short-lived; only valid for this namespace and room. */
-            token: string;
-        };
-        /** @enum {string} */
-        PlanUnit: "mm" | "cm" | "m";
         /** @description A point with its own identity in model space (mm, Y up). Several elements may share it. */
         Vertex: {
             /** Format: uuid */
@@ -469,11 +448,21 @@ export interface components {
         };
         /** @description A drawn object of the plan, told apart by its type. */
         Element: components["schemas"]["LineElement"] | components["schemas"]["PolylineElement"] | components["schemas"]["ArcElement"] | components["schemas"]["CircleElement"] | components["schemas"]["EllipseElement"] | components["schemas"]["BezierElement"];
-        /** @description A storey of the plan, the top of its contents: layers belong to a floor, elements to a layer. */
-        Floor: {
+        /** @description A new or changed element of a patch, and for a new one where it goes in the drawing order. */
+        PlacedElement: {
+            element: components["schemas"]["Element"];
+            /**
+             * Format: uuid
+             * @description Only for a new element: the element it follows in the drawing order, null for the first. A changed element stays where it is.
+             * @default null
+             */
+            after: string | null;
+        };
+        /** @description Elements that are picked together. Membership is stored on the element (groupId). */
+        Group: {
             /** Format: uuid */
             id: string;
-            /** @example Ground floor */
+            /** @example Door D1 */
             name: string;
         };
         /** @description A layer of a floor. Elements on a hidden layer are neither drawn nor snapped to nor selectable; those on a locked one cannot be selected. An element without a style is drawn with the colour, linetype, lineweight and transparency of its layer. Every floor has a layer "0". */
@@ -509,12 +498,15 @@ export interface components {
              */
             description: string;
         };
-        /** @description Elements that are picked together. Membership is stored on the element (groupId). */
-        Group: {
-            /** Format: uuid */
-            id: string;
-            /** @example Door D1 */
-            name: string;
+        /** @description A new or changed layer of a patch, and for a new one where it goes in the drawing order. */
+        PlacedLayer: {
+            layer: components["schemas"]["Layer"];
+            /**
+             * Format: uuid
+             * @description Only for a new layer: the layer it follows in the drawing order, null for the first. A changed layer stays where it is.
+             * @default null
+             */
+            after: string | null;
         };
         /** @description A named set of values elements are drawn with instead of their layer's; each is null where the style leaves it to the layer. Only a style gives a fill. */
         ElementStyle: {
@@ -541,6 +533,52 @@ export interface components {
              * @example #dbeafe
              */
             fillColor: string | null;
+        };
+        /** @description One change of a plan document as data: the vertices, elements, groups, layers and styles it added or changed, as they are afterwards, and the ids of those it removed. Floors are not in it. */
+        PlanDocumentPatch: {
+            vertices: components["schemas"]["Vertex"][];
+            removedVertexIds: string[];
+            elements: components["schemas"]["PlacedElement"][];
+            removedElementIds: string[];
+            groups: components["schemas"]["Group"][];
+            removedGroupIds: string[];
+            layers: components["schemas"]["PlacedLayer"][];
+            removedLayerIds: string[];
+            styles: components["schemas"]["ElementStyle"][];
+            removedStyleIds: string[];
+        };
+        /** @description Changes of one editor to the draft of a plan, applied in their order and all or none. */
+        PlanDocumentChanges: {
+            patches: components["schemas"]["PlanDocumentPatch"][];
+        };
+        /** @description What the editor needs to join the collaboration room of a plan's project: it connects to the namespace and shows the token in the handshake. */
+        CollaborationAccess: {
+            /**
+             * Format: uuid
+             * @description The socket namespace: the uuid of the tenant.
+             */
+            namespace: string;
+            /**
+             * Format: uuid
+             * @description The room: the id of the plan's project.
+             */
+            room: string;
+            /**
+             * @description How the user is shown to the others.
+             * @example Erika Muster
+             */
+            userName: string;
+            /** @description Signed and short-lived; only valid for this namespace and room. */
+            token: string;
+        };
+        /** @enum {string} */
+        PlanUnit: "mm" | "cm" | "m";
+        /** @description A storey of the plan, the top of its contents: layers belong to a floor, elements to a layer. */
+        Floor: {
+            /** Format: uuid */
+            id: string;
+            /** @example Ground floor */
+            name: string;
         };
         /** @description The drawing of a plan, as the editor loads it: everything the user drew and the floors, layers, groups and styles it uses. Model coordinates are millimetres with Y up, whatever the display unit. */
         PlanDocument: {
@@ -637,6 +675,51 @@ export interface operations {
             };
             /** @description Unknown plan. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_api_plan_document_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanDocumentChanges"];
+            };
+        };
+        responses: {
+            /** @description All changes are saved. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown plan. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A change does not fit the stored drawing (it refers to something that is not there, or removes something still in use); nothing is saved. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The changes are malformed; nothing is saved. */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

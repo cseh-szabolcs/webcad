@@ -11,15 +11,14 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
 
 ## Oberfläche
 
-- **Toolbar** (oben): Buttons **Rückgängig** und **Wiederherstellen**, Name des Plans, die
-  **Zusammenarbeit** (Punkt und Zahl, siehe unten), Button
+- **Toolbar** (oben): Buttons **Rückgängig** und **Wiederherstellen**, Name des Plans, der
+  Stand des **Speicherns** und die **Zusammenarbeit** (je Punkt und Text, siehe unten), Button
   **Zoom Grenzen**, rechts die Auswahlen **Darstellung** (Hell / Dunkel / System, mit
   Sonne, Mond bzw. Bildschirm als Symbol) und **Sprache** (DE / EN). Jede ist ein Button
   mit dem gewählten Wert und **▾**, ihr Name steht nur im Tooltip. Ein Klick öffnet ein
   Menü nach unten; die Wahl dort schließt es, ebenso **Esc** oder ein Klick daneben.
   Danach der Button **Exit** (davor ein Pfeil, der aus einem Rahmen nach rechts zeigt): verlässt den Editor und führt zurück zur
-  Planliste (`/de/plans`). Nicht gespeicherte Änderungen gehen dabei verloren (Speichern
-  gibt es noch nicht).
+  Planliste (`/de/plans`). Ist noch etwas nicht gespeichert, fragt der Browser vorher nach.
   Ganz rechts der Button **Vollbild** (Symbol mit vier Ecken): zeigt den Editor im
   Vollbild des Browsers. Im Vollbild wechselt er zu **Vollbild beenden** (Ecken nach
   innen); verlassen lässt es sich auch, indem man **Esc gedrückt hält**, oder über den
@@ -28,16 +27,30 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
   Lock, das gibt es nur in Chrome, Edge und anderen Chromium-Browsern, nicht in Safari und
   Firefox), ist der Button ausgegraut und ohne Funktion; sein Tooltip nennt den Grund. Kann
   die Seite gar nicht ins Vollbild (z. B. in einem iframe ohne Erlaubnis), fehlt der Button.
-- **Zusammenarbeit** (Toolbar, neben dem Namen des Plans): Sobald der Plan angezeigt wird,
+- **Speichern** (Toolbar, neben dem Namen des Plans): Jede Änderung (Befehl, Rückgängig,
+  Wiederherstellen) wird **von selbst gespeichert**, kurz nachdem sie gemacht ist
+  (`SAVE_DELAY_MS` in `src/cad/persistence/PlanSaver.ts`; was in dieser Zeit dazukommt, geht in
+  dieselbe Anfrage). Ein Speichern-Befehl ist nicht nötig. Die Anzeige: grüner Punkt
+  **Gespeichert**; oranger Punkt **Nicht gespeichert** bzw. **Speichert…**, solange Änderungen
+  unterwegs sind; roter Punkt **Nicht gespeichert**, wenn das Speichern fehlschlug (z. B. keine
+  Verbindung): es wird von selbst erneut versucht, mit wachsender Pause (`SAVE_RETRY_MIN_MS` bis
+  `SAVE_RETRY_MAX_MS`); der Tooltip sagt, welcher Fall vorliegt. Solange etwas nicht gespeichert
+  ist, fragt der Browser beim Verlassen oder Neuladen der Seite nach. Passen die Änderungen nicht
+  mehr zum gespeicherten Plan (der Server lehnt sie ab, z. B. weil sich die Pläne zweier Tabs
+  auseinanderentwickelt haben), bleibt der rote Punkt und daneben erscheint **Neu laden**: Es lädt
+  den gespeicherten Plan, die nicht gespeicherten Änderungen gehen verloren. Bis dahin wird nichts
+  mehr gespeichert. Gespeichert werden nur die eigenen Änderungen; die der anderen speichert deren
+  Editor.
+- **Zusammenarbeit** (Toolbar, neben dem Speichern): Sobald der Plan angezeigt wird,
   meldet sich der Editor im Raum des Projekts an. Ein grüner Punkt mit **n online** zeigt, wie
   viele Personen (Tabs eingerechnet) das Projekt gerade geöffnet haben; der Tooltip nennt ihre
   Namen. Grau: keine Verbindung (der Editor bleibt voll nutzbar), orange: der Raum ist voll
   (Einstellung der Obergrenze am Server, `COLLAB_MAX_CLIENTS_PER_ROOM`).
   **Änderungen der anderen:** Was jemand zeichnet oder ändert, erscheint sofort bei allen, die
   denselben Plan offen haben, ebenso sein Rückgängig und Wiederherstellen. **Rückgängig nimmt nur
-  eigene Schritte zurück**, nie die der anderen. Noch nicht gelöst: Gespeichert wird noch nichts,
-  wer den Plan später öffnet oder kurz offline war, sieht also die Änderungen der anderen aus
-  der Zwischenzeit nicht; und ein Rückgängig kann überschreiben, was jemand anderes seither am
+  eigene Schritte zurück**, nie die der anderen. Wer den Plan später öffnet, lädt den
+  gespeicherten Stand. Noch nicht gelöst: Wer kurz offline war, sieht die Änderungen der anderen
+  aus der Zwischenzeit erst nach einem Neuladen; und ein Rückgängig kann überschreiben, was jemand anderes seither am
   selben Objekt geändert hat. Eine Änderung mit mehr als `CHANGE_LIMIT` Punkten, Objekten,
   Gruppen und Layern (`src/collaboration/types.ts`) wird nicht übertragen.
   **Mauszeiger der anderen:** Hat eine andere Person das Projekt offen, sieht man ihren Zeiger in
@@ -1321,7 +1334,8 @@ auf einen ausgeblendeten (das würde ihn einblenden).
   von DIFFERENZ und VEREINIG liegt auf dem Layer des ersten Objekts.
 - Layer-Änderungen erscheinen sofort bei allen, die den Plan offen haben (siehe
   „Zusammenarbeit“ unter [Oberfläche](#oberfläche)).
-- Gespeichert wird noch nichts: Nach dem Neuladen sind die Layer wieder die des gespeicherten Plans.
+- Layer-Änderungen werden wie alle anderen von selbst gespeichert (siehe „Speichern“ unter
+  [Oberfläche](#oberfläche)).
 
 Was noch fehlt, steht in `docs/todo/Layer_NotImplemented.md`, die Spezifikation in
 `docs/specs/Layer_System_Spezifikation.md`.

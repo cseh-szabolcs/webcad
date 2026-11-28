@@ -56,4 +56,12 @@ class EllipseElement extends Element
     {
         return $this->rotation;
     }
+
+    public function reshape(Vertex $centerVertex, float $radiusX, float $radiusY, float $rotation): void
+    {
+        $this->centerVertex = $centerVertex;
+        $this->radiusX = $radiusX;
+        $this->radiusY = $radiusY;
+        $this->rotation = $rotation;
+    }
 }
