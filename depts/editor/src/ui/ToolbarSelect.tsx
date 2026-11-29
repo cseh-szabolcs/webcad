@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { UiIcon } from './UiIcon';
 import { useMenu } from './useMenu';
 
 export interface ToolbarSelectOption<T extends string> {
@@ -14,7 +15,7 @@ export interface ToolbarSelectOption<T extends string> {
 }
 
 /**
- * Choice of one value in the toolbar: one button with the chosen value and ▾ opens a menu of
+ * Choice of one value in the toolbar: one button with the chosen value and a chevron opens a menu of
  * radio buttons, which opens downwards and closes after a choice. The label is only shown as
  * the button's tooltip, like the icon-only toolbar buttons.
  */
@@ -44,8 +45,10 @@ export function ToolbarSelect<T extends string>({
                 title={label}
             >
                 {current?.icon}
-                <span lang={current?.lang}>{current?.label}</span>
-                <span aria-hidden="true">▾</span>
+                <span className="toolbar-select-label" lang={current?.lang}>
+                    {current?.label}
+                </span>
+                <UiIcon name="chevron" size={10} />
             </button>
             {open && (
                 <div className="snap-menu" role="radiogroup" aria-label={label}>

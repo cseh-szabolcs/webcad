@@ -97,15 +97,15 @@ interface ToolPanelProps {
 }
 
 interface LayerButtonProps {
-    /** Whether the layer panel is open; its button at the right end shows pressed then. */
+    /** Whether the layer panel is open; its button at the bottom end shows pressed then. */
     layersOpen: boolean;
     /** Opens the panel on its layer tab, or closes it when that tab shows. */
     onLayersToggle: () => void;
 }
 
 /**
- * Horizontal tool bar above the drawing: one icon button per command, its name in the tooltip,
- * and at its right end the button that opens and closes the layer panel.
+ * Vertical tool rail left of the drawing: one icon button per command, its name in the tooltip,
+ * and at its bottom end the button that opens and closes the layer panel.
  */
 export function ToolPanel({ command, onStart, layersOpen, onLayersToggle }: ToolPanelProps & LayerButtonProps) {
     const { t } = useTranslation();
@@ -156,8 +156,9 @@ function ToolButton({ tool, command, onStart }: ToolPanelProps & { tool: Tool })
 }
 
 /**
- * A tool button for the method used last (the first one to begin with), and beside it a narrow
- * button that opens the menu of all methods; choosing one starts it and puts it on the button.
+ * A tool button for the method used last (the first one to begin with), and in its corner a small
+ * button (a triangle, theme.css) that opens the menu of all methods beside the rail; choosing one
+ * starts it and puts it on the button.
  */
 function ToolFlyout({ flyout, command, onStart }: ToolPanelProps & { flyout: ToolFlyoutSpec }) {
     const { t } = useTranslation();
@@ -178,9 +179,7 @@ function ToolFlyout({ flyout, command, onStart }: ToolPanelProps & { flyout: Too
                 aria-label={t(flyout.more)}
                 title={t(flyout.more)}
                 onClick={() => setOpen(!open)}
-            >
-                <span aria-hidden="true">▾</span>
-            </button>
+            />
             {open && (
                 <div className="tool-menu" role="menu" aria-label={t(flyout.label)}>
                     {flyout.methods.map((tool) => (

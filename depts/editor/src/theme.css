@@ -1,0 +1,609 @@
+/* ==========================================================================
+   WebCAD — UI-Theme "Zeichentisch"
+   Wird NACH index.css und App.css geladen und überschreibt nur das Chrome
+   (Leisten, Werkzeuge, Panels). Zeichenfläche und CAD-Overlays bleiben unberührt.
+
+   Layout:
+   ┌───────────────────────────────────────────────────────────────┐
+   │ ⌖ Titel · Status │ ↶ ↷ │ ⤢ Zoom Grenzen        Theme  DE  ⇥  ⛶ │  Kopfleiste 44px
+   ├────┬────────────────────────────────────────────┬─────────────┤
+   │ ╱  │                                            │ Layer/Stile │
+   │ ∿  │               Zeichenfläche                │             │
+   │ ○◢ │                                            │             │
+   │ …  │  ┌ Befehlszeile (schwebend) ────────┐      │             │
+   │ ☰  │  └──────────────────────────────────┘      │             │
+   ├────┴────────────────────────────────────────────┴─────────────┤
+   │ ● Raster ▾  ● Ortho  ○ Polar ▾  …                X …  Y …  Zoom│  Statusleiste 30px
+   └───────────────────────────────────────────────────────────────┘
+   ========================================================================== */
+
+/* Schriften: Barlow (400/500/600) und IBM Plex Mono (400/500) liegen beim Editor
+   (@fontsource, importiert in main.tsx), kein Abruf bei Google Fonts */
+
+/* ---------- Tokens --------------------------------------------------------- */
+
+:root {
+  --ui-font: 'Barlow', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --ui-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --chrome: #f5f6f8;          /* Leisten, Werkzeugschiene, Panel */
+  --chrome-raised: #ffffff;   /* Popover, Befehlszeile, Felder */
+  --chrome-hover: #e8ebef;
+  --chrome-active: #dde2e8;
+  --line: #dfe3e8;
+  --line-strong: #c9cfd7;
+  --ink: #1b2028;
+  --ink-muted: #5f6977;
+  --ink-faint: #9aa3af;
+  --signal: #b86a00;          /* "Ein"-Zustand: aktives Werkzeug, Fang-LEDs */
+  --signal-led: #f59e0b;
+  --signal-glow: rgb(245 158 11 / 0.28);
+  --focus-ring: #2f7de1;
+  --shadow-pop: 0 1px 2px rgb(16 24 40 / 0.06), 0 8px 24px rgb(16 24 40 / 0.12);
+
+  --r-float: 10px;   /* schwebende Container */
+  --r-control: 6px;  /* Buttons, Felder */
+  --r-chip: 5px;     /* Statusleisten-Chips */
+
+  /* App-Variablen auf die neuen Tokens abbilden */
+  --text: var(--ink);
+  --muted: var(--ink-muted);
+  --surface: var(--chrome);
+  --border: var(--line);
+  --bg: var(--chrome-raised);
+  --dyn-focus: var(--focus-ring);
+  --dyn-field-bg: #ffffff;
+  --dyn-field-border: var(--line-strong);
+  --snap-tooltip-bg: #ffffff;
+  --snap-tooltip-border: var(--line-strong);
+
+  font-family: var(--ui-font);
+}
+
+:root[data-theme='dark'] {
+  --chrome: #161a20;
+  --chrome-raised: #1e242c;
+  --chrome-hover: #252c35;
+  --chrome-active: #2c343f;
+  --line: #29303a;
+  --line-strong: #3a4350;
+  --ink: #e7eaef;
+  --ink-muted: #8f99a7;
+  --ink-faint: #5c6573;
+  --signal: #ffb547;
+  --signal-led: #ffb547;
+  --signal-glow: rgb(255 181 71 / 0.32);
+  --focus-ring: #5aa9ff;
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.45);
+
+  --dyn-field-bg: #1e242c;
+  --dyn-field-border: var(--line-strong);
+  --snap-tooltip-bg: #1e242c;
+  --snap-tooltip-border: var(--line-strong);
+}
+
+/* Marke als Maske (folgt der Signalfarbe); alle übrigen Icons sind SVGs im JSX (UiIcon, ToolIcon …) */
+:root {
+  --i-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M12 1v7M12 16v7M1 12h7M16 12h7'/%3E%3Crect x='9' y='9' width='6' height='6'/%3E%3C/svg%3E");
+}
+
+/* ---------- Basis-Controls (Spezifität 0, damit Komponentenklassen gewinnen) */
+
+:where(.app) :where(button) {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+:where(.app) :where(button:disabled, button[aria-disabled='true']) { opacity: 0.38; cursor: default; }
+:where(.app) :where(button, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+:where(.app) :where(input:not([type='checkbox'], [type='radio'], [type='color']), select) {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--chrome-raised);
+  color: var(--ink);
+  font: inherit;
+}
+:where(.app) :where(input[type='checkbox'], input[type='radio']) { accent-color: var(--signal-led); }
+
+.app * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* SVG-Icons der Leisten (UiIcon), Größe aus den Attributen */
+.ui-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ui-icon-chevron { stroke-width: 2.5; }
+
+/* ---------- Gesamtlayout --------------------------------------------------- */
+
+.app {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-rows: 44px minmax(0, 1fr) 30px;
+  height: 100%;
+  background: var(--chrome);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 13px;
+}
+.app > .workspace { grid-column: 2; grid-row: 2; }
+
+/* ---------- Kopfleiste ----------------------------------------------------- */
+
+.app > .toolbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 8px 0 0;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Marke: CAD-Fadenkreuz mit Pickbox, sitzt exakt über der Werkzeugschiene */
+.app > .toolbar::before {
+  content: '';
+  order: -2;
+  flex: none;
+  width: 52px;
+  height: 18px;
+  background: var(--signal);
+  mask: var(--i-mark) center / 18px 18px no-repeat;
+  -webkit-mask: var(--i-mark) center / 18px 18px no-repeat;
+}
+
+.toolbar .toolbar-title {
+  order: -1;
+  overflow: hidden;
+  max-width: 28ch;
+  margin-right: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar .save-status,
+.toolbar .collaboration-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.toolbar .save-dot,
+.toolbar .collaboration-dot {
+  width: 6px;
+  height: 6px;
+  margin: 0;
+}
+
+/* Rückgängig / Wiederherstellen → Icon-Buttons */
+.toolbar .toolbar-tools {
+  order: 1;
+  gap: 2px;
+  margin-left: 6px;
+  padding: 0 8px 0 10px;
+  border-right: 0;
+  border-left: 1px solid var(--line);
+}
+.toolbar .toolbar-tools > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--ink-muted);
+}
+
+/* Zoom Grenzen → Ghost-Button mit Icon */
+.toolbar .toolbar-zoom-extents {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--r-control) var(--r-control) 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.toolbar .toolbar-tools > button:hover:not(:disabled),
+.toolbar .toolbar-zoom-extents:hover,
+.toolbar .toolbar-settings button:hover {
+  background: var(--chrome-hover);
+  color: var(--ink);
+}
+
+/* Rechte Seite: Darstellung, Sprache, Exit, Vollbild */
+.toolbar .toolbar-settings {
+  order: 3;
+  gap: 2px;
+}
+.toolbar .toolbar-settings button,
+.toolbar .toolbar-settings button[aria-pressed='true'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.toolbar .toolbar-settings button[aria-expanded='true'] { background: var(--chrome-active); color: var(--ink); }
+.toolbar .toolbar-icon-button { width: 30px; padding: 0 !important; justify-content: center; }
+.toolbar .toolbar-exit { margin-left: 6px; }
+.toolbar .toolbar-select .ui-icon-chevron { opacity: 0.8; }
+.toolbar .theme-icon { width: 16px; height: 16px; }
+
+/* ---------- Werkzeugschiene (links, vertikal) ------------------------------ */
+
+.app > .tool-panel {
+  grid-column: 1;
+  grid-row: 2;
+  z-index: 15;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 8px 0;
+  background: var(--chrome);
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
+}
+.tool-panel .tool-panel-group {
+  flex-direction: column;
+  gap: 2px;
+}
+.tool-panel .tool-panel-group + .tool-panel-group {
+  margin-top: 8px;
+  padding: 8px 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.tool-panel .tool-panel-group.tool-panel-end {
+  margin: auto 0 0;
+  padding-top: 8px;
+  border-top: 0;
+}
+
+.tool-panel .tool-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  color: var(--ink-muted);
+}
+.tool-panel .tool-button:hover {
+  background: var(--chrome-hover);
+  color: var(--ink);
+}
+.tool-panel .tool-button[aria-pressed='true'] {
+  background: var(--chrome-active);
+  color: var(--signal);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 35%, transparent);
+}
+.tool-panel .tool-icon { width: 20px; height: 20px; }
+
+/* Flyout-Pfeil als Eck-Dreieck im Werkzeug (wie in Zeichenprogrammen üblich) */
+.tool-panel .tool-flyout { position: relative; }
+.tool-panel .tool-flyout-expand {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 7px 0;
+  color: var(--ink-faint);
+}
+.tool-panel .tool-flyout-expand::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.tool-panel .tool-flyout-expand:hover,
+.tool-panel .tool-flyout-expand[aria-expanded='true'] { color: var(--ink); background: transparent; }
+.tool-panel .tool-flyout:has(.tool-button[aria-pressed='true']) .tool-flyout-expand { color: var(--signal); }
+
+/* Flyout-Menü öffnet rechts neben der Schiene */
+.tool-panel .tool-menu {
+  top: -6px;
+  left: calc(100% + 10px);
+  min-width: 200px;
+  padding: 4px;
+  gap: 1px;
+  background: var(--chrome-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-float);
+  box-shadow: var(--shadow-pop);
+}
+.tool-panel .tool-menu button {
+  gap: 10px;
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: var(--r-control);
+  color: var(--ink);
+  font-size: 13px;
+}
+.tool-panel .tool-menu button:hover,
+.tool-panel .tool-menu button:focus-visible { background: var(--chrome-hover); }
+.tool-panel .tool-menu button[aria-checked='true'] { color: var(--signal); font-weight: 600; }
+.tool-panel .tool-menu svg { width: 18px; height: 18px; }
+
+/* ---------- Befehlszeile (schwebend über der Zeichenfläche) ---------------- */
+
+/* zentriert über der Zeichenfläche: Schiene 52px links, rechts das Layer-Panel, dessen Breite
+   App als --side-panel-width auf .app setzt */
+.app > .commandline {
+  position: absolute;
+  bottom: 42px;
+  left: calc(50% + 26px);
+  z-index: 14;
+  width: clamp(320px, 40vw, 640px);
+  max-width: calc(100% - 80px);
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--chrome-raised) 94%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--r-float);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font: 12.5px/1.55 var(--ui-mono);
+  overflow: hidden;
+}
+.app:has(.side-panel[data-open='true']) > .commandline { left: calc((52px + 100% - var(--side-panel-width)) / 2); }
+.commandline .commandline-history { color: var(--ink-muted); }
+.commandline .commandline-caret { width: 7px; background: var(--signal); opacity: 0.9; }
+
+/* ---------- Statusleiste --------------------------------------------------- */
+
+.app > .statusbar {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  gap: 6px;
+  padding: 0 12px 0 10px;
+  background: var(--chrome);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.statusbar > .snap-switch {
+  gap: 0;
+  height: 22px;
+}
+.statusbar > .snap-switch > button {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.statusbar > .snap-switch > button:first-child::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ink-faint);
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+.statusbar > .snap-switch > button[aria-pressed='true'] {
+  background: var(--chrome-raised);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.statusbar > .snap-switch > button[aria-pressed='true']::before {
+  background: var(--signal-led);
+  box-shadow: 0 0 0 3px var(--signal-glow);
+}
+/* geteilter Chip: Schalter + Optionen */
+.statusbar > .snap-switch > button:first-child:not(:last-child) { border-radius: var(--r-chip) 0 0 var(--r-chip); }
+.statusbar > .snap-switch > button + button {
+  width: 20px;
+  padding: 0;
+  justify-content: center;
+  margin-left: -1px;
+  border-radius: 0 var(--r-chip) var(--r-chip) 0;
+}
+.statusbar > .snap-switch > button:hover { color: var(--ink); background: var(--chrome-hover); }
+.statusbar > .snap-switch > button[aria-expanded='true'] { color: var(--ink); background: var(--chrome-active); }
+
+.statusbar .statusbar-position {
+  margin-left: auto;
+  padding: 0 10px;
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.2em;
+}
+.statusbar .statusbar-position + span {
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Popover (Fang-Modi, Darstellung, Sprache) ---------------------- */
+
+.app .snap-menu {
+  gap: 1px;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--chrome-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-float);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  font-size: 13px;
+}
+/* über der schwebenden Befehlszeile (z-index 14) */
+.statusbar .snap-menu { bottom: calc(100% + 8px); z-index: 20; }
+.app .snap-menu label {
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r-control);
+  cursor: pointer;
+}
+.app .snap-menu label:hover { background: var(--chrome-hover); }
+.app .snap-menu .menu-field,
+.app .snap-menu .polar-additional { padding: 4px 8px; }
+.app .snap-menu .menu-field:hover,
+.app .snap-menu .polar-additional:hover { background: transparent; }
+.app .snap-menu button { min-height: 28px; padding: 0 8px; border-radius: var(--r-control); text-align: left; }
+.app .snap-menu button:hover { background: var(--chrome-hover); }
+
+/* Griff-Menü & Fang-Tooltip im gleichen Stil */
+.grip-menu .grip-menu-panel {
+  padding: 4px;
+  background: var(--chrome-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-float);
+  box-shadow: var(--shadow-pop);
+}
+.grip-menu .grip-menu-item { height: 28px; padding: 0 10px; border-radius: var(--r-control); font-size: 13px; }
+.grip-menu .grip-menu-item:hover { background: var(--chrome-hover); }
+.cad-canvas .snap-tooltip { border-radius: 4px; box-shadow: var(--shadow-pop); font-family: var(--ui-font); }
+.cad-canvas .dyn-field { border-radius: 4px; font-family: var(--ui-mono); }
+
+/* ---------- Seitenpanel (Layer / Stile) ----------------------------------- */
+
+.side-panel .side-panel-content {
+  background: var(--chrome);
+  border-left: 1px solid var(--line);
+}
+.side-panel .side-panel-header { min-height: 44px; padding: 0 8px 0 6px; border-bottom: 1px solid var(--line); }
+.side-panel .side-panel-tabs { align-items: center; gap: 2px; }
+.side-panel .side-panel-tab {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-control);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.side-panel .side-panel-tab:hover { background: var(--chrome-hover); color: var(--ink); }
+.side-panel .side-panel-tab[aria-selected='true'] { background: var(--chrome-active); color: var(--ink); font-weight: 600; }
+
+.side-panel .panel-icon-button { width: 26px; height: 26px; border-radius: var(--r-control); color: var(--ink-muted); }
+.side-panel .panel-icon-button:hover:not(:disabled, [aria-disabled='true']) { color: var(--ink); background: var(--chrome-hover); }
+
+.side-panel .side-panel-body { padding-top: 8px; }
+.side-panel .layer-list { display: flex; flex-direction: column; gap: 1px; padding: 0 6px; }
+/* Kein Randstrich: aktueller Layer = Fläche + fette Schrift */
+.side-panel .layer-row {
+  position: relative;
+  padding: 0 4px 0 6px;
+  border-radius: var(--r-control);
+}
+.side-panel .layer-row:hover { background: var(--chrome-hover); }
+.side-panel .layer-row[data-current='true'] { background: var(--chrome-active); }
+/* Layer enthält ausgewählte Objekte: leichter blauer Hauch auf der Zeile
+   (Blau = Auswahlfarbe auf der Zeichenfläche) */
+.side-panel .layer-row[data-selection='true'] {
+  background: color-mix(in srgb, var(--focus-ring) 11%, transparent);
+}
+.side-panel .layer-row[data-selection='true']:hover {
+  background: color-mix(in srgb, var(--focus-ring) 16%, transparent);
+}
+.side-panel .layer-row[data-current='true'][data-selection='true'] {
+  background: color-mix(in srgb, var(--focus-ring) 16%, var(--chrome-active));
+}
+.side-panel .layer-row-main { height: 30px; }
+.side-panel .layer-swatch { width: 12px; height: 12px; border-radius: 3px; }
+
+.side-panel .panel-section h3 {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.side-panel .panel-tab-footer { border-top: 1px solid var(--line); }
+.side-panel .panel-field { grid-template-columns: 7.5em minmax(0, 1fr); gap: 4px 10px; font-size: 12.5px; }
+.side-panel .panel-field label { color: var(--ink-muted); }
+.side-panel .panel-field input:not([type='color']),
+.side-panel .panel-field select {
+  height: 28px;
+  padding: 0 8px;
+  border-color: var(--line);
+  border-radius: var(--r-control);
+  background: var(--chrome-raised);
+}
+.side-panel .panel-field input:not([type='color']):hover,
+.side-panel .panel-field select:hover { border-color: var(--line-strong); }
+/* Ungültige Eingabe bleibt rot (App.css allein unterliegt den Regeln oben) */
+.side-panel .panel-field input[aria-invalid='true']:not([type='color']) { border-color: var(--error); }
+.side-panel .panel-color code { font-family: var(--ui-mono); font-size: 12px; }
+
+.side-panel .side-panel-toggle {
+  width: 14px;
+  height: 48px;
+  border-color: var(--line);
+  border-radius: var(--r-control) 0 0 var(--r-control);
+  background: var(--chrome);
+  color: var(--ink-faint);
+  /* das 14-px-Chevron ragt sonst über den Fensterrand und erzeugt eine Scrollleiste */
+  overflow: hidden;
+}
+.side-panel .side-panel-toggle:hover,
+.side-panel .side-panel-toggle:focus-visible { color: var(--ink); }
+
+/* ---------- Kleine Fenster -------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .toolbar .save-status,
+  .toolbar .collaboration-status { font-size: 0; gap: 0; margin-right: 6px; }
+  .toolbar .toolbar-zoom-extents { font-size: 0; gap: 0; padding: 0 7px; }
+  .toolbar .toolbar-select-label { display: none; }
+  .app > .commandline,
+  .app:has(.side-panel[data-open='true']) > .commandline { left: 64px; right: 12px; width: auto; transform: none; }
+  /* volle Breite der Zeichenfläche, nicht über das offene Layer-Panel */
+  .app:has(.side-panel[data-open='true']) > .commandline { right: calc(var(--side-panel-width) + 12px); }
+  .statusbar > .snap-switch > button { padding: 0 6px; }
+  .statusbar .statusbar-position + span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after { transition: none !important; }
+  .commandline .commandline-caret { animation: none; }
+}

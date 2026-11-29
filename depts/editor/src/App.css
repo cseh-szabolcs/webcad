@@ -1,47 +1,19 @@
-.app {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
+/* Header bar; its look (and that of the tool rail, status bar, panel) is in theme.css */
 .toolbar {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 6px 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-}
-
-/* Toggle buttons such as Snap */
-.toolbar button[aria-pressed='true'] {
-    background: var(--text);
-    color: var(--bg);
 }
 
 .toolbar-tools {
     display: flex;
-    gap: 4px;
-    padding-right: 12px;
-    border-right: 1px solid var(--border);
-}
-
-.toolbar-title {
-    font-weight: 600;
 }
 
 /* Who is in the project's room (CollaborationStatus) */
 .collaboration-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
     font-variant-numeric: tabular-nums;
 }
 
 .collaboration-dot {
-    width: 8px;
-    height: 8px;
     border-radius: 50%;
     background: var(--collab-offline, #9a9a9a);
 }
@@ -55,16 +27,7 @@
 }
 
 /* Whether the changes are saved (SaveStatus); the button only at a conflict */
-.save-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-}
-
 .save-dot {
-    width: 8px;
-    height: 8px;
     border-radius: 50%;
     background: var(--save-saved);
 }
@@ -79,28 +42,15 @@
     background: var(--error);
 }
 
-.toolbar-scale {
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
-}
-
 /* Appearance, language and fullscreen on the right, as compact buttons with tooltips */
 .toolbar-settings {
     display: flex;
     align-items: center;
-    gap: 6px;
     margin-left: auto;
 }
 
 .toolbar-select {
     align-items: center;
-}
-
-/* The one button holds an optional icon, the label and ▾ */
-.toolbar-select button {
-    display: flex;
-    align-items: center;
-    gap: 4px;
 }
 
 /* Sun, moon and monitor of the theme select (ThemeIcon) */
@@ -111,20 +61,6 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-/* Exit: back to the plan list, the icon before the word like the theme select */
-.toolbar-exit {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-/* Icon-only toolbar buttons (fullscreen), with the icon centred */
-.toolbar-icon-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 /* Unavailable but still showing its tooltip (aria-disabled rather than disabled) */
@@ -141,92 +77,46 @@
     left: auto;
 }
 
-/* Tool bar (ToolPanel) between the toolbar and the drawing area */
+/* Tool rail (ToolPanel) left of the drawing, the layer button at its bottom */
 .tool-panel {
     display: flex;
-    gap: 6px;
-    padding: 6px 12px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
 }
 
 .tool-panel-group {
     display: flex;
-    gap: 4px;
-}
-
-.tool-panel-group + .tool-panel-group {
-    padding-left: 6px;
-    border-left: 1px solid var(--border);
-}
-
-/* The layer button, at the right end */
-.tool-panel-end {
-    margin-left: auto;
 }
 
 .tool-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
     padding: 0;
 }
 
-.tool-button[aria-pressed='true'] {
-    background: var(--text);
-    color: var(--bg);
-}
-
-/* A tool button with the button beside it that opens the menu of its methods */
+/* A tool button with a small button in its corner that opens the menu of its methods */
 .tool-flyout {
-    position: relative;
     display: flex;
-}
-
-.tool-flyout-expand {
-    width: 14px;
-    height: 32px;
-    padding: 0;
-    font-size: 10px;
 }
 
 .tool-menu {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
     z-index: 10;
     display: flex;
     flex-direction: column;
-    padding: 2px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
     white-space: nowrap;
 }
 
 .tool-menu button {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 10px 4px 6px;
     border: 0;
-    border-radius: 3px;
     background: none;
-    color: var(--text);
     font: inherit;
     text-align: left;
 }
 
-.tool-menu button:hover,
 .tool-menu button:focus-visible {
-    background: var(--bg);
     outline: none;
-}
-
-.tool-menu button[aria-checked='true'] {
-    font-weight: 600;
 }
 
 .tool-icon {
@@ -597,25 +487,15 @@
     color: var(--error);
 }
 
+/* The command line floats over the drawing (theme.css) */
 .commandline {
-    padding: 4px 12px;
-    background: var(--bg);
-    border-top: 1px solid var(--border);
-    font: 13px/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
     white-space: pre;
-    overflow: hidden;
-}
-
-.commandline-history {
-    color: var(--muted);
 }
 
 .commandline-caret {
     display: inline-block;
-    width: 1px;
     height: 1.1em;
     vertical-align: text-bottom;
-    background: currentColor;
     animation: commandline-blink 1s steps(1) infinite;
 }
 
@@ -625,20 +505,12 @@
     }
 }
 
+/* Position and zoom on the right (theme.css), so the switches on the left never move */
 .statusbar {
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 4px 12px;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
     font-variant-numeric: tabular-nums;
     white-space: pre;
-}
-
-/* Position and zoom on the right, so the switches on the left never move */
-.statusbar-position {
-    margin-left: auto;
 }
 
 /* Menu of a grip (GripMenu): the only canvas layer that takes the pointer, also in its
@@ -658,22 +530,14 @@
 .grip-menu-panel {
     display: flex;
     flex-direction: column;
-    padding: 2px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--bg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     white-space: nowrap;
 }
 
 .grip-menu-item {
-    padding: 3px 10px;
     border: 0;
-    border-radius: 3px;
     background: none;
     color: var(--text);
     font: inherit;
-    font-size: 12px;
     text-align: left;
     cursor: default;
 }
@@ -691,17 +555,6 @@
     gap: 2px;
 }
 
-.snap-switch button {
-    padding: 0 6px;
-    font: inherit;
-    font-size: 12px;
-}
-
-.snap-switch button[aria-pressed='true'] {
-    background: var(--text);
-    color: var(--bg);
-}
-
 .snap-menu {
     position: absolute;
     bottom: calc(100% + 6px);
@@ -709,17 +562,11 @@
     z-index: 10;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 6px 10px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
 }
 
 .snap-menu label {
     display: flex;
     align-items: center;
-    gap: 6px;
     white-space: nowrap;
 }
 
@@ -733,7 +580,6 @@
 .snap-menu .menu-field {
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
 }
 
 .snap-menu .menu-field + .menu-field {
@@ -744,9 +590,7 @@
 .snap-menu .polar-additional {
     flex-direction: column;
     align-items: stretch;
-    gap: 2px;
     margin-top: 4px;
-    padding-top: 6px;
     border-top: 1px solid var(--border);
 }
 
@@ -831,8 +675,6 @@
     flex-direction: column;
     width: var(--side-panel-width);
     height: 100%;
-    background: var(--surface);
-    border-left: 1px solid var(--border);
 }
 
 /* Opens and closes the panel: on the middle of its left edge, so at the right edge of the drawing while it is closed */
@@ -844,21 +686,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 44px;
     padding: 0;
     transform: translateY(-50%);
-    border: 1px solid var(--border);
+    border: 1px solid;
     border-right: 0;
-    border-radius: 4px 0 0 4px;
-    background: var(--surface);
-    color: var(--muted);
     cursor: pointer;
-}
-
-.side-panel-toggle:hover,
-.side-panel-toggle:focus-visible {
-    color: var(--text);
 }
 
 /* The edge to drag: wider than the line it shows */
@@ -885,15 +717,13 @@
     flex: none;
     align-items: stretch;
     justify-content: space-between;
-    padding: 0 6px 0 4px;
-    border-bottom: 1px solid var(--border);
 }
 
 .side-panel-header > .panel-icon-button {
     align-self: center;
 }
 
-/* Tabs like those of VS Code's panels: uppercase labels, the active one bright and underlined */
+/* Tabs in the head of the panel (theme.css: the active one on a grey ground) */
 .side-panel-tabs {
     display: flex;
     min-width: 0;
@@ -901,32 +731,11 @@
 
 .side-panel-tab {
     position: relative;
-    padding: 9px 8px 8px;
     border: 0;
     background: none;
-    color: var(--muted);
     font: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
-}
-
-.side-panel-tab:hover,
-.side-panel-tab[aria-selected='true'] {
-    color: var(--text);
-}
-
-.side-panel-tab[aria-selected='true']::after {
-    content: '';
-    position: absolute;
-    right: 8px;
-    bottom: -1px;
-    left: 8px;
-    height: 1px;
-    background: var(--text);
 }
 
 .side-panel-tab:focus-visible {
@@ -936,12 +745,7 @@
 
 .panel-section h3 {
     margin: 0;
-    margin-bottom: 10px;
-    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
 }
 
 .panel-element-title {
@@ -958,7 +762,6 @@
     flex-direction: column;
     min-height: 0;
     overflow-y: auto;
-    padding-top: 6px;
 }
 
 .side-panel-body[hidden] {
@@ -994,7 +797,6 @@
     max-height: 60%;
     overflow-y: auto;
     padding-top: 10px;
-    border-top: 1px solid var(--border);
 }
 
 /* Icon-only buttons of a panel: no frame until hovered */
@@ -1003,13 +805,9 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 22px;
-    height: 22px;
     padding: 0;
     border: 0;
-    border-radius: 3px;
     background: none;
-    color: var(--text);
     cursor: pointer;
 }
 
@@ -1050,27 +848,19 @@
 /* A label with its field beside it; an error goes below both */
 .panel-field {
     display: grid;
-    grid-template-columns: 7em minmax(0, 1fr);
     align-items: center;
-    gap: 2px 8px;
-    font-size: 12px;
 }
 
 .panel-field label {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--muted);
 }
 
 .panel-field input:not([type='color']),
 .panel-field select {
     min-width: 0;
-    height: 24px;
-    padding: 0 6px;
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    background: var(--bg);
+    border: 1px solid;
     color: var(--text);
     font: inherit;
 }
@@ -1142,7 +932,6 @@
 
 .panel-color code {
     overflow: hidden;
-    font-size: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1150,10 +939,7 @@
 /* A layer's colour as a small square */
 .layer-swatch {
     flex: none;
-    width: 14px;
-    height: 14px;
     border: 1px solid var(--border);
-    border-radius: 2px;
 }
 
 /* No colour of its own: struck through */
@@ -1183,46 +969,14 @@
 
 .layer-list {
     margin: 0;
-    padding: 0;
     list-style: none;
 }
 
-/* Rows set off by a faint line, the list closed by a line like the dividers */
+/* Rows on a ground of their own (theme.css): the current one grey, one with selected objects blue */
 .layer-row {
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 0 8px;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
-}
-
-.layer-row:last-child {
-    border-bottom-color: var(--border);
-}
-
-.layer-row:hover {
-    background: color-mix(in srgb, var(--text) 6%, transparent);
-}
-
-.layer-row[data-current='true'] {
-    background: color-mix(in srgb, var(--text) 12%, transparent);
-}
-
-/* A layer that selected objects are on: a faint bar on its left */
-.layer-row[data-selection='true'] {
-    box-shadow: inset 3px 0 0 color-mix(in srgb, var(--dyn-focus) 40%, transparent);
-}
-
-/* The current layer, the chosen style: a bright bar on its left */
-.layer-row[data-current='true'] {
-    box-shadow: inset 3px 0 0 var(--dyn-focus);
-}
-
-/* Both: the faint bar right beside the bright one */
-.layer-row[data-current='true'][data-selection='true'] {
-    box-shadow:
-        inset 3px 0 0 var(--dyn-focus),
-        inset 6px 0 0 color-mix(in srgb, var(--dyn-focus) 40%, transparent);
 }
 
 /* The layer itself: its marker, colour and name; a click makes it the current one */
@@ -1232,7 +986,6 @@
     align-items: center;
     gap: 6px;
     min-width: 0;
-    height: 26px;
     padding: 0 4px;
     border: 0;
     background: none;

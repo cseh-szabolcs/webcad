@@ -95,10 +95,10 @@ The behaviour itself is in `docs/bedienung.md`; these are the decisions code mus
   needs Alt (⌥) on the press. Noun-verb (pickfirst) and verb-noun ("Objekte wählen:", kept as
   `previous`) both work. Only outlines are hit, never fills; hidden or locked layers are not
   selectable; picking a grouped element picks its group (`selection/grouping.ts`, `expandToUnits`).
-- **Commands** start from `ui/ToolPanel.tsx`, a horizontal bar above the drawing (icons from
+- **Commands** start from `ui/ToolPanel.tsx`, a vertical rail left of the drawing (icons from
   `ui/ToolIcon.tsx`; another tool cancels the running command, the same one does nothing; a
   `ToolFlyout` is one button for several methods of a command: it shows the one used last, the
-  button beside it opens the menu of all; KREIS, BOGEN and ELLIPSE have one, their methods are
+  small button in its corner opens the menu of all beside the rail; KREIS, BOGEN and ELLIPSE have one, their methods are
   `CircleMethod`, `ArcMethod` and `EllipseMethod` (together `CommandMethod`), passed on as
   `startCommand(command, method)`: the tool then asks that way straight away, as its options
   would, and keeps the one it follows as its `method`; another one restarts the command) or by name/alias at "Befehl:"
@@ -461,6 +461,19 @@ time: `SnapSettings` (F3, OSMODE), `TrackingModes` (Ortho F8, `PolarSettings` F1
 remembered per browser (`settings/storedSwitches.ts`: `localStorage`, every value validated and
 falling back to its default; also whether the layer panel is open and how wide), like the theme, the language and the method a `ToolFlyout` used
 last; a new switch or value needs its line in `parseSwitches`.
+
+## Look (theme.css)
+
+The chrome (toolbar, tool rail, status bar, command line, side panel, menus) is styled by
+`src/theme.css`, imported last in `main.tsx` so it wins over `index.css` and `App.css`; `App.css`
+keeps the structure (display, positioning) and the canvas layers, `index.css` the overlay and
+drawing tokens. `.app` is a grid (rail, header and status bar heights there); the command line floats
+over the drawing, centred by `--side-panel-width`, which `App` sets on `.app`. Its tokens (`--chrome*`,
+`--line*`, `--ink*`, `--signal*` for "on", `--focus-ring` for focus and selection) map the older
+names (`--text`, `--surface`, `--border` …) in light mode; in dark mode those come from `index.css`.
+Icons are SVGs in the JSX (`ui/UiIcon.tsx` for the toolbar and status bar, `ToolIcon`, `PanelIcon`),
+no masks or glyphs, apart from the brand mark. Fonts: Barlow and IBM Plex Mono, self-hosted from the
+`@fontsource` packages (imported in `main.tsx`, only the weights used), never from a third-party CDN.
 
 ## Translations, theme
 

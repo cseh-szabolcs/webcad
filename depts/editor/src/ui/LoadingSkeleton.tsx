@@ -27,7 +27,7 @@ export function LoadingSkeleton({ label, sidePanelWidth }: { label: string; side
                         ))}
                     </div>
                 ))}
-                <div className="tool-panel-end">
+                <div className="tool-panel-group tool-panel-end">
                     <Block width={32} height={32} />
                 </div>
             </div>

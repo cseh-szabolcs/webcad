@@ -14,6 +14,7 @@ import {
     type SnapSettings,
 } from 'app/settings/editorSettings';
 import { markerPath } from './SnapMarker';
+import { UiIcon } from './UiIcon';
 import { useMenu } from './useMenu';
 
 interface StatusBarProps {
@@ -101,8 +102,9 @@ function GridSwitch({ settings, onChange }: { settings: GridSettings; onChange: 
                 aria-haspopup="true"
                 onClick={() => setOpen(!open)}
                 title={t('status.gridMenuTitle')}
+                aria-label={t('status.gridMenuTitle')}
             >
-                ▾
+                <UiIcon name="chevron" size={9} />
             </button>
             {open && (
                 <div className="snap-menu">
@@ -204,8 +206,9 @@ function PolarSwitch({ settings, onChange }: { settings: PolarSettings; onChange
                 aria-haspopup="true"
                 onClick={() => setOpen(!open)}
                 title={t('status.polarMenuTitle')}
+                aria-label={t('status.polarMenuTitle')}
             >
-                ▾
+                <UiIcon name="chevron" size={9} />
             </button>
             {open && (
                 <div className="snap-menu">
@@ -296,8 +299,9 @@ function ObjectTrackingSwitch({
                 aria-haspopup="true"
                 onClick={() => setOpen(!open)}
                 title={t('status.otrackMenuTitle')}
+                aria-label={t('status.otrackMenuTitle')}
             >
-                ▾
+                <UiIcon name="chevron" size={9} />
             </button>
             {open && (
                 <div className="snap-menu" role="radiogroup" aria-label={t('status.otrackAngles')}>
@@ -349,8 +353,9 @@ function DynamicInputSwitch({
                 aria-haspopup="true"
                 onClick={() => setOpen(!open)}
                 title={t('status.dynMenuTitle')}
+                aria-label={t('status.dynMenuTitle')}
             >
-                ▾
+                <UiIcon name="chevron" size={9} />
             </button>
             {open && (
                 <div className="snap-menu" role="group" aria-label={t('status.dynParts')}>
@@ -401,8 +406,9 @@ function SnapSwitch({ settings, onChange }: { settings: SnapSettings; onChange: 
                 aria-haspopup="true"
                 onClick={() => setOpen(!open)}
                 title={t('status.snapMenuTitle')}
+                aria-label={t('status.snapMenuTitle')}
             >
-                ▾
+                <UiIcon name="chevron" size={9} />
             </button>
             {open && (
                 <div className="snap-menu" role="group" aria-label={t('status.snapModes')}>

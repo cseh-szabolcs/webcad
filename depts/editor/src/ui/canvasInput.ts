@@ -107,7 +107,19 @@ export function attachCanvasInput(canvas: HTMLCanvasElement, options: CanvasInpu
         }
     };
 
+    /**
+     * Takes the browser focus off a toolbar button or panel control, as a click into empty space
+     * would; the canvas prevents the default of its presses, which would else leave it there.
+     */
+    const releaseFocus = () => {
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && focused !== document.body) {
+            focused.blur();
+        }
+    };
+
     const onPointerDown = (event: PointerEvent) => {
+        releaseFocus();
         if (event.button === 1 || (event.button === 0 && spaceHeld)) {
             event.preventDefault();
             canvas.setPointerCapture(event.pointerId);
@@ -210,6 +222,10 @@ export function attachCanvasInput(canvas: HTMLCanvasElement, options: CanvasInpu
         }
         if (isTextInput(event)) {
             return;
+        }
+        // Esc also leaves a focused button (a text field handles its own Esc, see above)
+        if (event.key === 'Escape') {
+            releaseFocus();
         }
         if (event.code === 'Space') {
             // Also keeps a focused toolbar button from being activated

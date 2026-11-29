@@ -40,6 +40,7 @@ import { StatusBar } from 'app/ui/StatusBar';
 import { ThemeIcon } from 'app/ui/ThemeIcon';
 import { ToolbarSelect } from 'app/ui/ToolbarSelect';
 import { ToolPanel } from 'app/ui/ToolPanel';
+import { UiIcon } from 'app/ui/UiIcon';
 import { useTheme, type ThemePreference } from 'app/ui/theme';
 import './App.css';
 
@@ -231,7 +232,8 @@ function App() {
     const busy = selection?.command != null;
 
     return (
-        <div className="app">
+        // The panel's width centres the floating command line over the drawing (theme.css)
+        <div className="app" style={{ '--side-panel-width': `${layerPanelWidth(layerPanel, settings)}px` } as React.CSSProperties}>
             <header className="toolbar">
                 <div className="toolbar-tools" role="toolbar" aria-label={t('toolbar.history')}>
                     <button
@@ -239,22 +241,30 @@ function App() {
                         disabled={!selection?.canUndo}
                         onClick={() => canvasRef.current?.undo()}
                         title={t('toolbar.undoTitle')}
+                        aria-label={t('toolbar.undo')}
                     >
-                        {t('toolbar.undo')}
+                        <UiIcon name="undo" size={18} />
                     </button>
                     <button
                         type="button"
                         disabled={!selection?.canRedo}
                         onClick={() => canvasRef.current?.redo()}
                         title={t('toolbar.redoTitle')}
+                        aria-label={t('toolbar.redo')}
                     >
-                        {t('toolbar.redo')}
+                        <UiIcon name="redo" size={18} />
                     </button>
                 </div>
                 <span className="toolbar-title">{state.document.name}</span>
                 <SaveStatus state={saving} />
                 <CollaborationStatus state={collaboration} />
-                <button type="button" onClick={() => canvasRef.current?.fit()} title={t('toolbar.zoomExtentsTitle')}>
+                <button
+                    type="button"
+                    className="toolbar-zoom-extents"
+                    onClick={() => canvasRef.current?.fit()}
+                    title={t('toolbar.zoomExtentsTitle')}
+                >
+                    <UiIcon name="fit" size={16} />
                     {t('toolbar.zoomExtents')}
                 </button>
                 <div className="toolbar-settings">

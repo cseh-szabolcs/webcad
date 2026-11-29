@@ -11,11 +11,13 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
 
 ## Oberfläche
 
-- **Toolbar** (oben): Buttons **Rückgängig** und **Wiederherstellen**, Name des Plans, der
-  Stand des **Speicherns** und die **Zusammenarbeit** (je Punkt und Text, siehe unten), Button
-  **Zoom Grenzen**, rechts die Auswahlen **Darstellung** (Hell / Dunkel / System, mit
-  Sonne, Mond bzw. Bildschirm als Symbol) und **Sprache** (DE / EN). Jede ist ein Button
-  mit dem gewählten Wert und **▾**, ihr Name steht nur im Tooltip. Ein Klick öffnet ein
+- **Toolbar** (oben): links über der Werkzeugleiste das Fadenkreuz-Zeichen, dann der Name des
+  Plans, der Stand des **Speicherns** und die **Zusammenarbeit** (je Punkt und Text, siehe unten),
+  die Symbol-Buttons **Rückgängig** und **Wiederherstellen** (gebogene Pfeile, der Name im
+  Tooltip), der Button **Zoom Grenzen** (davor vier Ecken um ein Quadrat), rechts die Auswahlen
+  **Darstellung** (Hell / Dunkel / System, mit Sonne, Mond bzw. Bildschirm als Symbol) und
+  **Sprache** (DE / EN). Jede ist ein Button mit dem gewählten Wert und **▾**, ihr Name steht
+  nur im Tooltip. Ein Klick öffnet ein
   Menü nach unten; die Wahl dort schließt es, ebenso **Esc** oder ein Klick daneben.
   Danach der Button **Exit** (davor ein Pfeil, der aus einem Rahmen nach rechts zeigt): verlässt den Editor und führt zurück zur
   Planliste (`/de/plans`). Ist noch etwas nicht gespeichert, fragt der Browser vorher nach.
@@ -27,6 +29,9 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
   Lock, das gibt es nur in Chrome, Edge und anderen Chromium-Browsern, nicht in Safari und
   Firefox), ist der Button ausgegraut und ohne Funktion; sein Tooltip nennt den Grund. Kann
   die Seite gar nicht ins Vollbild (z. B. in einem iframe ohne Erlaubnis), fehlt der Button.
+  Ist das Fenster schmaler als 900 px, wird die Toolbar knapper: Speichern und Zusammenarbeit
+  zeigen nur ihren Punkt, **Zoom Grenzen** nur sein Symbol, Darstellung und Sprache nur Symbol
+  bzw. **▾** (der Text steht weiter im Tooltip).
 - **Speichern** (Toolbar, neben dem Namen des Plans): Jede Änderung (Befehl, Rückgängig,
   Wiederherstellen) wird **von selbst gespeichert**, kurz nachdem sie gemacht ist
   (`SAVE_DELAY_MS` in `src/cad/persistence/PlanSaver.ts`; was in dieser Zeit dazukommt, geht in
@@ -78,23 +83,25 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
   beendet oder den Raum verlässt. Es werden höchstens `SELECTION_LIMIT` Objekte je Person
   gemeldet (`src/collaboration/types.ts`); was darüber hinaus ausgewählt ist, ist für die anderen
   nicht gesperrt. Rückgängig und Wiederherstellen prüfen die Sperre noch nicht.
-- **Werkzeugleiste** (unter der Toolbar, waagrecht): ein Symbol-Button je Befehl, gruppiert wie in
+- **Werkzeugleiste** (links neben der Zeichenfläche, senkrecht): ein Symbol-Button je Befehl, gruppiert wie in
   AutoCAD: **Zeichnen** mit **Linie** (Befehl [LINIE](#befehl-linie)), **Polylinie**
   (Befehl [PLINIE](#befehl-plinie)), **Kreis** (Befehl [KREIS](#befehl-kreis)), **Bogen**
   (Befehl [BOGEN](#befehl-bogen)), **Ellipse** (Befehl [ELLIPSE](#befehl-ellipse)) und
-  **Rechteck** (Befehl [RECHTECK](#befehl-rechteck)), daneben nach einer
+  **Rechteck** (Befehl [RECHTECK](#befehl-rechteck)), darunter nach einer
   Trennlinie **Ändern** mit **Verschieben** (Befehl [SCHIEBEN](#befehl-schieben)),
   **Spiegeln** (Befehl [SPIEGELN](#befehl-spiegeln)),
   **Vereinigung** (Befehl [VEREINIG](#befehl-vereinig)) und
   **Differenz** (Befehl [DIFFERENZ](#befehl-differenz)) und **Löschen** (Befehl
   [LÖSCHEN](#befehl-löschen)). Der Name
-  steht im Tooltip, z. B. `Linie (LINIE)`. Der Button des laufenden Befehls bleibt gedrückt; ein
+  steht im Tooltip, z. B. `Linie (LINIE)`. Der Button des laufenden Befehls bleibt gedrückt (sein
+  Symbol bernsteinfarben); ein
   weiterer Klick darauf bewirkt nichts. Ein Klick auf einen anderen bricht den laufenden Befehl
   ab (`*Abbruch*`) und startet den neuen.
   Die Buttons **Kreis**, **Bogen** und **Ellipse** stehen für mehrere Arten (Methoden), das
   Objekt zu zeichnen: Der Button zeigt die zuletzt verwendete (anfangs die erste des Menüs,
-  Tooltip z. B. `Bogen: 3 Punkte (BOGEN)`) und startet sie. Der schmale Button **▾** daneben
-  (z. B. **Weitere Bogen-Werkzeuge**) öffnet ein Menü mit allen Arten, die gewählte ist fett;
+  Tooltip z. B. `Bogen: 3 Punkte (BOGEN)`) und startet sie. Das kleine Dreieck **◢** in seiner
+  Ecke unten rechts (z. B. **Weitere Bogen-Werkzeuge**) öffnet rechts neben der Werkzeugleiste ein
+  Menü mit allen Arten, die gewählte ist fett;
   ein Klick auf eine startet sie und legt sie auf den Button. Das Menü schließt auch mit
   **Esc** oder einem Klick daneben. Welche Art zuletzt verwendet wurde, merkt sich der
   Browser, auch über das Neuladen der Seite hinweg. Ein Klick auf eine andere Methode, während der Befehl läuft, bricht ab und
@@ -111,9 +118,10 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
 - **Layer-Panel** rechts neben der Zeichenfläche, zum Ein- und Ausschieben, mit den Tabs
   **Layer** (die Layer des Stockwerks, der aktuelle Layer mit seinen Einstellungen und darunter
   die gewählten Objekte, siehe [Layer](#layer)) und **Stile** (siehe [Stile](#stile)). Geöffnet wird
-  es mit dem Button **Layer** ganz rechts in der Werkzeugleiste oder mit dem kleinen Button am
+  es mit dem Button **Layer** ganz unten in der Werkzeugleiste oder mit dem kleinen Button am
   rechten Rand der Zeichenfläche.
-- **Kommandozeile** unter der Zeichenfläche: oben in Grau die letzte Meldung (z. B.
+- **Kommandozeile** schwebend unten in der Mitte der Zeichenfläche (bei einem Fenster unter
+  900 px über deren ganze Breite): oben in Grau die letzte Meldung (z. B.
   `1 gefunden, 2 gesamt`), darunter die aktuelle Aufforderung (z. B. `Befehl:` oder
   `Basispunkt angeben oder [Verschiebung] <Verschiebung>:`). Bei Punkt-Aufforderungen
   erscheint dahinter ein Textcursor und, was man tippt (siehe
@@ -121,8 +129,12 @@ sonst noch fehlt, steht am Ende unter [Noch nicht umgesetzt](#noch-nicht-umgeset
 - **Statuszeile** (unten): links der Raster-Schalter **RASTER**, der Schalter **ORTHO**, der
   Polarspur-Schalter **POLAR**, der Objektfang-Schalter **OFANG**, der Schalter
   **OTRACK** für die Objektfangspuren und **DYN** für die
-  [dynamische Eingabe](#dynamische-eingabe-dyn); alle außer ORTHO mit dem Menü **▾**; rechts die Cursorposition
+  [dynamische Eingabe](#dynamische-eingabe-dyn); jeder mit einem Lämpchen, das bernsteinfarben
+  leuchtet, solange er an ist, alle außer ORTHO mit dem Menü **▾** (öffnet nach oben); rechts die Cursorposition
   `X … Y …` in mm und der Zoom in px/mm.
+- **Fokus:** Ein angeklickter Button der Leisten oder des Panels behält den Fokus (blauer Rahmen,
+  sobald man tippt) nur bis zum nächsten Klick auf die Zeichenfläche oder bis **Esc**; Esc wirkt
+  dabei zugleich wie sonst im Editor (bricht z. B. den Befehl ab oder schließt ein Menü).
 
 ## Ansicht
 
@@ -773,7 +785,7 @@ vorigen Segments** an (wie AutoCAD: die Abfrage eines Abstands ab dem letzten Pu
 ## Befehl KREIS
 
 Zeichnet einen **Kreis**, wie AutoCAD KREIS; danach endet der Befehl. Start mit dem Button
-**Kreis** in der Werkzeugleiste (bzw. einer Methode in seinem Menü **▾**) oder durch Tippen
+**Kreis** in der Werkzeugleiste (bzw. einer Methode in seinem Menü **◢**) oder durch Tippen
 von `KREIS`, `K`, `CIRCLE` oder `C` bei `Befehl:`. Eine bestehende Auswahl wird dabei
 aufgehoben. Die Methoden des Menüs fragen gleich so, wie es sonst die Optionen tun:
 **Mittelpunkt, Radius** wie getippt, **Mittelpunkt, Durchmesser** nach dem Mittelpunkt gleich
@@ -822,7 +834,7 @@ Im Englischen heißen die Aufforderungen `Specify center point for circle or [3P
 ## Befehl BOGEN
 
 Zeichnet einen **Kreisbogen**, wie AutoCAD BOGEN; danach endet der Befehl. Start mit dem Button
-**Bogen** in der Werkzeugleiste (bzw. einer Methode in seinem Menü **▾**) oder durch Tippen von
+**Bogen** in der Werkzeugleiste (bzw. einer Methode in seinem Menü **◢**) oder durch Tippen von
 `BOGEN`, `B`, `ARC` oder `A` bei `Befehl:`. Eine bestehende Auswahl wird dabei aufgehoben. Es
 gibt elf Methoden: **3 Punkte** (die Vorgabe); um einen Mittelpunkt **Start, Zentrum,
 Ende**, **Start, Zentrum, Winkel** und **Start, Zentrum, Länge**, jeweils auch mit dem
@@ -854,7 +866,7 @@ am zuletzt Gezeichneten.
 
 ### Start, Zentrum, Ende
 
-Start mit **Start, Zentrum, Ende** im Menü **▾** des Buttons **Bogen** (der Befehl fragt dann
+Start mit **Start, Zentrum, Ende** im Menü **◢** des Buttons **Bogen** (der Befehl fragt dann
 nach dem Startpunkt gleich nach dem Mittelpunkt) oder mit `Z` beim zweiten Punkt.
 
 1. **`Startpunkt für Bogen angeben oder [Zentrum]:`** – wie oben.
@@ -881,7 +893,7 @@ nach dem Startpunkt gleich nach dem Mittelpunkt) oder mit `Z` beim zweiten Punkt
 
 ### Start, Zentrum, Winkel
 
-Start mit **Start, Zentrum, Winkel** im Menü **▾** des Buttons **Bogen** (der Befehl fragt dann
+Start mit **Start, Zentrum, Winkel** im Menü **◢** des Buttons **Bogen** (der Befehl fragt dann
 nach dem Mittelpunkt gleich nach dem Winkel) oder mit `W` beim Endpunkt von
 [Start, Zentrum, Ende](#start-zentrum-ende).
 
@@ -912,7 +924,7 @@ nach dem Mittelpunkt gleich nach dem Winkel) oder mit `W` beim Endpunkt von
 
 ### Start, Zentrum, Länge
 
-Start mit **Start, Zentrum, Länge** im Menü **▾** des Buttons **Bogen** (der Befehl fragt dann
+Start mit **Start, Zentrum, Länge** im Menü **◢** des Buttons **Bogen** (der Befehl fragt dann
 nach dem Mittelpunkt gleich nach der Sehnenlänge) oder mit `L` beim Endpunkt von
 [Start, Zentrum, Ende](#start-zentrum-ende).
 
@@ -953,7 +965,7 @@ Winkel wird Zentrum, Start, Winkel; aus 3 Punkte wird Zentrum, Start, Ende.
 
 Start- und Endpunkt stehen fest, der Bogen liegt genau zwischen ihnen; ein dritter Wert
 bestimmt, wie stark er sich wölbt. Start mit **Start, Ende, Winkel**, **Start, Ende,
-Richtung** oder **Start, Ende, Radius** im Menü **▾** (der Befehl fragt dann nach dem Endpunkt
+Richtung** oder **Start, Ende, Radius** im Menü **◢** (der Befehl fragt dann nach dem Endpunkt
 gleich nach diesem Wert) oder mit `E` beim zweiten Punkt.
 
 1. **`Startpunkt für Bogen angeben oder [Zentrum]:`** – wie oben.
@@ -993,7 +1005,7 @@ Setzt **tangential** an dem an, was zuletzt mit [LINIE](#befehl-linie),
 [PLINIE](#befehl-plinie) oder BOGEN gezeichnet wurde: Der Bogen beginnt an dessen Endpunkt
 (dort, wo er jetzt liegt) und verlässt ihn in der Richtung, in der die Linie, das letzte
 Segment der Polylinie oder der Bogen dort ankommt. Start mit **Enter** ohne Eingabe beim
-Startpunkt (bei jeder Methode) oder mit **Weiter** im Menü **▾**.
+Startpunkt (bei jeder Methode) oder mit **Weiter** im Menü **◢**.
 
 1. **`Endpunkt für Bogen angeben (Strg wechselt die Richtung):`** – das Ende des Bogens,
    gemessen ab dem Startpunkt; mehr braucht es nicht. Eine **Vorschau** zeigt den Bogen, dazu
@@ -1040,7 +1052,7 @@ switches direction):` und `Specify radius of arc (Ctrl switches direction):`, di
 ## Befehl ELLIPSE
 
 Zeichnet eine **Ellipse**, wie AutoCAD ELLIPSE; danach endet der Befehl. Start mit dem Button
-**Ellipse** in der Werkzeugleiste (bzw. einer Methode in seinem Menü **▾**) oder durch Tippen
+**Ellipse** in der Werkzeugleiste (bzw. einer Methode in seinem Menü **◢**) oder durch Tippen
 von `ELLIPSE` oder `EL` bei `Befehl:`. Eine bestehende Auswahl wird dabei aufgehoben. Im Menü
 fragt **Achse, Ende** wie getippt, **Mittelpunkt** gleich nach dem Mittelpunkt (wie nach der
 Option `Mittelpunkt`); der Button zeigt anfangs **Mittelpunkt**, wie in AutoCAD.
@@ -1165,7 +1177,7 @@ dabei schmaler (ihr Ausschnitt bleibt links oben stehen).
 
 | Eingabe                                              | Wirkung                                             |
 |------------------------------------------------------|-----------------------------------------------------|
-| Button **Layer** (Stapel-Symbol) rechts in der Werkzeugleiste | Panel mit dem Tab **Layer** öffnen; zeigt es schon den Tab Layer, schließen, sonst auf den Tab Layer wechseln |
+| Button **Layer** (Stapel-Symbol) unten in der Werkzeugleiste | Panel mit dem Tab **Layer** öffnen; zeigt es schon den Tab Layer, schließen, sonst auf den Tab Layer wechseln |
 | Tab **Layer** / **Stile** im Kopf des Panels (oder **←** / **→**, **Pos1** / **Ende** auf einem Tab) | Tab wechseln |
 | Kleiner Button mit Pfeil mittig am rechten Rand der Zeichenfläche (bei offenem Panel an dessen linkem Rand) | Panel öffnen bzw. schließen, immer erreichbar |
 | **×** im Kopf des Panels                             | Panel schließen                                     |
