@@ -135,6 +135,22 @@ describe('grips: stretching', () => {
         expect(preview.elementsAt(CENTRE)).toEqual([]);
     });
 
+    it("moves a bezier's control frame with the preview of its control point", () => {
+        const { editor } = setup();
+        // The curtain's middle, then its start control point
+        click(editor, { x: 4250, y: 3550 });
+        click(editor, { x: 4000, y: 3500 });
+        const { preview } = editor.snapshot;
+        if (typeof preview !== 'object' || preview?.kind !== 'elements') {
+            throw new Error('no element preview');
+        }
+        const [curtain] = preview.elementsAt({ x: 3900, y: 3300 });
+        expect(curtain.controlFrame).toEqual([
+            { elementId: E.curtain, from: { x: 3500, y: 3700 }, to: { x: 3900, y: 3300 } },
+            { elementId: E.curtain, from: { x: 5000, y: 3700 }, to: { x: 4500, y: 3500 } },
+        ]);
+    });
+
     it('stretches to the next click as one undo step and keeps the selection with its grips', () => {
         const { editor, history, radius } = hotQuadrant();
         click(editor, TARGET);

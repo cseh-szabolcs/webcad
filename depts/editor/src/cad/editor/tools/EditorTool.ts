@@ -2,6 +2,7 @@ import type { Id, Point, Vector2 } from '../../model/Point';
 import type { EditorCommand } from '../commandNames';
 import type { DocumentCommand } from '../commands/DocumentCommand';
 import type { PathSpec } from '../../renderer/PathSpec';
+import type { ControlFrame } from '../selection/grips';
 
 /**
  * Command line text, translated only when the editor builds a snapshot, so a language change
@@ -70,10 +71,11 @@ export type PreviewCurve =
     /** Straight segments through `points` and back to the first. */
     | { kind: 'polygon'; points: readonly Point[] };
 
-/** An element as a click at the point would leave it, for the preview. */
+/** An element as a click at the point would leave it, for the preview, with its control frame (a bezier's). */
 export interface PreviewElement {
     id: Id;
     path: PathSpec;
+    controlFrame?: readonly ControlFrame[];
 }
 
 /** Paper.js order: `x' = a·x + c·y + tx`, `y' = b·x + d·y + ty`. */

@@ -18,7 +18,7 @@ import { rectFromCorners } from '../geometry/selectionGeometry';
 import { parseNumber, parsePointInput, resolvePointInput } from './commandInput';
 import type { EditorKeyEvent, EditorPointerEvent } from './EditorPointerEvent';
 import { buildElementShapes } from './selection/ElementShapes';
-import { gripAt, selectionControlFrames, selectionGrips, type Grip } from './selection/grips';
+import { gripAt, selectionControlFrames, selectionGrips, type ControlFrame, type Grip } from './selection/grips';
 import { buildSelectionUnits, expandToUnits } from './selection/grouping';
 import { pickAt, pickCrossing, pickLasso, pickWindow } from './selection/picking';
 import { ShapeIndex } from './selection/ShapeIndex';
@@ -161,7 +161,7 @@ export interface SelectionSnapshot {
      */
     gripMenu: GripMenuView | null;
     /** Control frame lines shown with the grips (bezier end to its control point). */
-    controlFrames: readonly (readonly [Point, Point])[];
+    controlFrames: readonly ControlFrame[];
     /** Selection rectangle or lasso in progress, or null. */
     area: SelectionArea | null;
     cursor: CursorMode;

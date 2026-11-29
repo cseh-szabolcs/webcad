@@ -6,6 +6,7 @@ import { ellipsePathSpec, type PathSpec } from '../../renderer/PathSpec';
 import { DEFAULT_EDITOR_SETTINGS, type EditorSettings } from '../../../settings/editorSettings';
 import type { PreviewCurve, PreviewElement } from '../tools/EditorTool';
 import type { SelectionArea, SelectionSnapshot } from '../SelectionEditor';
+import type { ControlFrame } from '../selection/grips';
 
 const HOVER_EXTRA_WIDTH = 2;
 const SELECTED_EXTRA_WIDTH = 1;
@@ -14,6 +15,8 @@ const BAR_GRIP_LENGTH = 1.7;
 const BAR_GRIP_WIDTH = 0.6;
 /** Control frame lines in the grip colour, thin and dashed (screen px). */
 const CONTROL_FRAME_DASH = [4, 3];
+/** While a grip stretch previews a curve's new control frame, its old one shows this faintly. */
+const OLD_CONTROL_FRAME_OPACITY = 0.3;
 /** Crossing areas get a dashed edge (screen px), windows a solid one. */
 const AREA_DASH = { window: [] as number[], crossing: [6, 4] };
 /** The move preview copies are slightly see-through, so what lies below stays visible. */
@@ -68,7 +71,8 @@ export interface OverlayHost {
  * highlighted; the canvas dims them (PaperRenderer.setDimmed); the document stays
  * unchanged. With `previewKeeps` (a grip's option Copy) the originals stay highlighted beside the preview. A grip's ROTATE, SCALE and MIRROR preview the same copies under a matrix.
  * While a grip is stretched, it previews the elements the grip changes as they would
- * become, in their own style; only these lose their highlight. Grips are warm, the one under
+ * become, in their own style; only these lose their highlight, and a bezier's control frame
+ * goes with its preview, the old one staying faintly (the grips stay where they are, like AutoCAD's). Grips are warm, the one under
  * the cursor and the hot ones in their own colours (EditorSettings.gripColor). Grips depend on the zoom, so render again after every viewport change (and
  * after setTheme()).
  *
@@ -173,22 +177,32 @@ export class SelectionOverlay {
                 this.curvePreview(groups.preview, curve);
             }
         }
+        const gripColor = this.gripColor;
+        /** A grip stretch draws the control frames of the curves it changes as they would become. */
+        let framed = '';
         if (typeof preview === 'object' && preview?.kind === 'elements' && previewPoint) {
-            this.elementsPreview(groups.preview, preview.elementsAt(previewPoint));
+            const elements = preview.elementsAt(previewPoint);
+            this.elementsPreview(groups.preview, elements);
+            for (const frame of elements.flatMap((element) => element.controlFrame ?? [])) {
+                groups.preview.addChild(controlFrameLine(frame, gripColor.warm));
+            }
+            if (!previewKeeps) {
+                framed = elements.flatMap((element) => (element.controlFrame ? [element.id] : [])).join(' ');
+            }
         }
 
         // Grips keep their screen size, so they also follow the zoom
-        const gripColor = this.gripColor;
-        if (changed(this.gripsKey, [grips, hoveredGrip, hotGrips, controlFrames, scale, gripColor])) {
-            this.gripsKey = [grips, hoveredGrip, hotGrips, controlFrames, scale, gripColor];
+        if (changed(this.gripsKey, [grips, hoveredGrip, hotGrips, controlFrames, framed, scale, gripColor])) {
+            this.gripsKey = [grips, hoveredGrip, hotGrips, controlFrames, framed, scale, gripColor];
             groups.grips.removeChildren();
             // The frames below the grips, so the grips stay whole at the line ends
-            for (const [from, to] of controlFrames) {
-                const line = new paper.Path.Line({ from: [from.x, from.y], to: [to.x, to.y], insert: false });
-                line.strokeColor = new paper.Color(gripColor.warm);
-                line.strokeWidth = 1;
-                line.dashArray = CONTROL_FRAME_DASH;
-                line.strokeScaling = false;
+            const replaced = new Set(framed.split(' '));
+            for (const frame of controlFrames) {
+                const line = controlFrameLine(frame, gripColor.warm);
+                // Where the preview has its own, the old frame stays faintly to compare with
+                if (replaced.has(frame.elementId)) {
+                    line.opacity = OLD_CONTROL_FRAME_OPACITY;
+                }
                 groups.grips.addChild(line);
             }
             const size = this.settings.gripSize / scale;
@@ -330,6 +344,16 @@ function createGroups(layer: paper.Layer): OverlayGroups {
         return item;
     };
     return { hover: group(), selection: group(), move: group(), preview: group(), grips: group(), area: group() };
+}
+
+/** A control frame line in the grip colour, thin and dashed. */
+function controlFrameLine({ from, to }: ControlFrame, color: string): paper.Path {
+    const line = new paper.Path.Line({ from: [from.x, from.y], to: [to.x, to.y], insert: false });
+    line.strokeColor = new paper.Color(color);
+    line.strokeWidth = 1;
+    line.dashArray = CONTROL_FRAME_DASH;
+    line.strokeScaling = false;
+    return line;
 }
 
 function pathOf(spec: PathSpec): paper.Path {

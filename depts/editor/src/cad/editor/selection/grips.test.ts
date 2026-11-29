@@ -185,14 +185,8 @@ describe('gripAt', () => {
 describe('selectionControlFrames', () => {
     it('connects each bezier end with its control point', () => {
         expect(selectionControlFrames([element(E.curtain)], index)).toEqual([
-            [
-                { x: 3500, y: 3700 },
-                { x: 4000, y: 3500 },
-            ],
-            [
-                { x: 5000, y: 3700 },
-                { x: 4500, y: 3500 },
-            ],
+            { elementId: E.curtain, from: { x: 3500, y: 3700 }, to: { x: 4000, y: 3500 } },
+            { elementId: E.curtain, from: { x: 5000, y: 3700 }, to: { x: 4500, y: 3500 } },
         ]);
     });
 

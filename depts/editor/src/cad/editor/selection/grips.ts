@@ -169,19 +169,26 @@ export function gripAt(grips: readonly Grip[], point: Point, tolerance: number):
     return best;
 }
 
+/** A line of a bezier's control frame: from one of its ends to that end's control point. */
+export interface ControlFrame {
+    elementId: Id;
+    from: Point;
+    to: Point;
+}
+
 /**
  * Control frame of the selected elements, drawn with their grips so the grips off a curve
  * make sense: for each bezier one line from each end to its control point. Other element
  * types have no control points and no frame.
  */
-export function selectionControlFrames(elements: Iterable<CadElement>, index: DocumentIndex): [Point, Point][] {
-    const frames: [Point, Point][] = [];
+export function selectionControlFrames(elements: Iterable<CadElement>, index: DocumentIndex): ControlFrame[] {
+    const frames: ControlFrame[] = [];
     for (const element of elements) {
         if (element.type !== 'bezier') {
             continue;
         }
         const [start, end, startControl, endControl] = elementGrips(element, index).map((grip) => grip.point);
-        frames.push([start, startControl], [end, endControl]);
+        frames.push({ elementId: element.id, from: start, to: startControl }, { elementId: element.id, from: end, to: endControl });
     }
     return frames;
 }

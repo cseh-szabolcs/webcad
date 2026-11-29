@@ -26,7 +26,7 @@ import {
     type GripAction,
 } from '../grips/actions';
 import { stretchTargets } from '../grips/stretch';
-import type { Grip } from '../selection/grips';
+import { selectionControlFrames, type Grip } from '../selection/grips';
 import type { EditorTool, PreviewElement, PreviewMatrix, ToolPreview, ToolPrompt, ToolStep } from './EditorTool';
 
 const NOTHING: ReadonlySet<Id> = new Set();
@@ -446,13 +446,15 @@ export class GripTool implements EditorTool {
         return [{ id: element.id, path: buildPathSpec(element, this.index) }];
     }
 
-    /** The paths of edited elements, each on its own vertices; none for edits that go nowhere. */
+    /** The paths (and control frames) of edited elements, each on its own vertices; none for edits that go nowhere. */
     private edited(edits: readonly ElementEdit[] | null): PreviewElement[] {
         return (edits ?? []).map(({ element, vertices }) => {
             const own = new Map(
                 vertexRefs(element).map((id) => [id, { ...this.index.vertices.get(id)!, ...vertices.get(id) }]),
             );
-            return { id: element.id, path: buildPathSpec(element, { ...this.index, vertices: own }) };
+            const index = { ...this.index, vertices: own };
+            const controlFrame = selectionControlFrames([element], index);
+            return { id: element.id, path: buildPathSpec(element, index), ...(controlFrame.length > 0 && { controlFrame }) };
         });
     }
 }

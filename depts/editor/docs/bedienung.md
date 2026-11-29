@@ -280,7 +280,10 @@ klickt man mit Shift auf seine Kontur abseits der Grips.
    Optionen siehe [Grip-Optionen](#grip-optionen)), die Auswahl und ihre Grips bleiben sichtbar.
 2. **Zielpunkt angeben.** Eine Vorschau zeigt die betroffenen Objekte so, wie sie nach einem
    Klick aussähen; die Originale sind solange grau, ein gestricheltes Gummiband läuft vom Grip
-   zum Cursor. Der Punkt wird wie bei SCHIEBENs zweitem Punkt angegeben: Klick mit
+   zum Cursor. Bei einer Bézier-Kurve wandert der Kontrollrahmen mit der Vorschau, der alte
+   bleibt zum Vergleich schwach sichtbar (`OLD_CONTROL_FRAME_OPACITY` in
+   `src/cad/editor/overlays/SelectionOverlay.ts`); die Grips selbst bleiben bis zum Klick an
+   ihrer Stelle. Der Punkt wird wie bei SCHIEBENs zweitem Punkt angegeben: Klick mit
    [Objektfang](#objektfang-ofang), [Polarspur](#polarspur-polar), [Ortho](#ortho-ortho) und
    [Objektfangspuren](#objektfangspuren-otrack), [dynamische Eingabe](#dynamische-eingabe-dyn)
    (Abstand und Winkel ab dem Grip) oder getippt wie unter
